@@ -1,0 +1,81 @@
+
+# ==========================================
+# 1. PROJECT DATA
+# ==========================================
+
+# Ignore all data files and folders
+/data/*
+
+# Allow source reference directory
+!/data/raw/
+
+# Ignore all raw data files
+/data/raw/*
+
+# Allow only the source reference text file
+!/data/raw/nguon_du_lieu.txt
+
+# Ignore generated results
+/ket_qua/
+
+# ==========================================
+# 2. PYTHON VIRTUAL ENVIRONMENT
+# ==========================================
+
+.venv/
+venv/
+env/
+
+# ==========================================
+# 3. PYTHON CACHE
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================================
+# 4. JUPYTER NOTEBOOK
+# ==========================================
+
+.ipynb_checkpoints/
+
+# ==========================================
+# 5. TESTING AND DEVELOPMENT CACHE
+# ==========================================
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# 6. IDE AND EDITOR
+# ==========================================
+
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# 7. LOGS AND TEMPORARY FILES
+# ==========================================
+
+*.log
+*.tmp
+*.bak
+
+# ==========================================
+# 8. ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# 9. OPERATING SYSTEM
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini

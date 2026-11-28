@@ -1,0 +1,23 @@
+TEN DU LIEU:
+Du lieu tai nan giao thong: Road Safety Open Data (STATS19)
+
+NGUON:
+STATS19 Road Safety Open Data (Department for Transport - DfT, UK)
+https://www.gov.uk/government/statistical-data-sets/road-safety-open-data
+
+MO TA:
+Phuong thuc thu thap: Tai truc tiep tu cong du lieu mo GOV.UK.
+
+Pham vi du lieu: 2023-2025.
+
+Bang su dung:
+- Collision (vu va cham)
+- Casualty (nan nhan)
+- Vehicle (phuong tien)
+
+DINH DANG:
+CSV
+
+GHI CHU:
+Du lieu goc duoc luu tai thu muc data/raw/ tren may local.
+Khong dua file du lieu tho len GitHub
