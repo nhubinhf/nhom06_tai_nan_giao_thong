@@ -10,10 +10,9 @@ Phuong thuc thu thap: Tai truc tiep tu cong du lieu mo GOV.UK.
 
 Pham vi du lieu: 2023-2025.
 
-Bang su dung:
+Bang su dung: 
 - Collision (vu va cham)
 - Casualty (nan nhan)
-- Vehicle (phuong tien)
 
 DINH DANG:
 CSV
