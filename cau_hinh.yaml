@@ -1,19 +1,8 @@
-# =====================================================================
-# cau_hinh.yaml - Nhom 06 - STATS19 Great Britain 2023-2025
-# Moi duong dan, danh sach cot, quy tac ma, nguong va seed nam o day
-# (de bai muc 5.7). Doi mot nguong chi can sua tep nay, khong mo tep .py.
-# Doc boi lop CauHinh (src/tai_nan_giao_thong/cau_hinh.py).
-# Moi duong dan la tuong doi, tinh tu thu muc goc cua kho (muc 5.3).
-# Ma so trong du lieu duoc nap duoi dang chuoi, nen ma trong tep nay
-# cung ghi dang chuoi ("-1", "99") de so sanh truc tiep.
-# =====================================================================
- 
+
 # ---------------------------------------------------------------------
-# 1. Thong tin chung (dung cho tom_tat.json, muc 5.4)
+# 1. Thong tin chung (dung cho tom_tat.json)
 # ---------------------------------------------------------------------
 du_an:
-  # Ba khoa dau cua tom_tat.json. Khoa "nguon_du_lieu" duoc dung tu
-  # ten/loai/duong_dan trong khoi nguon (muc 3), moi tep mot muc.
   nhom: "06"
   thanh_vien: ["25280025", "25280028", "25280082", "25280096"]           
   cau_hoi: >-
@@ -22,14 +11,14 @@ du_an:
     nhieu nhat theo yeu to nao trong ba yeu to: nhom nguoi tham gia giao
     thong, loai duong hay loai nut giao?
  
-seed: 2026                  # dung o moi cho co yeu to ngau nhien
+seed: 2026               
  
 # ---------------------------------------------------------------------
 # 2. Duong dan
 # ---------------------------------------------------------------------
 duong_dan:
-  raw: data/raw                         # CHI DOC
-  external: data/external               # CHI DOC
+  raw: data/raw                       
+  external: data/external              
   interim: data/interim
   processed: data/processed
   ket_qua: ket_qua
@@ -37,7 +26,6 @@ duong_dan:
   bang: ket_qua/bang
   nhat_ky: ket_qua/nhat_ky.log
   tom_tat: ket_qua/tom_tat.json
-  # tep trung gian do chay.py ghi (nap_du_lieu va lam_sach khong ghi tep)
   tep_sau_nap: data/interim/bang_ghep.pkl
   tep_sau_lam_sach: data/processed/bang_sach.pkl
   tep_sau_phan_tich: data/processed/ket_qua_phan_tich.json
@@ -46,18 +34,13 @@ duong_dan:
 # 3. Nguon du lieu (khau nap)
 # ---------------------------------------------------------------------
 nguon:
-  # Moi nguon co ten, loai, duong_dan (khuon muc 5.4). {nam} duoc thay
-  # bang tung nam trong cac_nam. nap_du_lieu(duong_dan) chi dung ten tep
-  # (phan sau dau / cuoi) de tim trong thu muc duoc truyen vao.
-  cac_nam: [2023, 2024, 2025]           # de [] thi tu do nam tu ten tep theo duong_dan
+  cac_nam: [2023, 2024, 2025]          
   ma_hoa: utf-8
   phan_cach: ","
  
   va_cham:
     ten: "va cham {nam}"
     loai: csv
-    # Ghi du ten, khong dung *casualty*: ten tep va cham cung chua
-    # "road-casualty-statistics" nen mau do khop ca 6 tep.
     duong_dan: "data/raw/dft-road-casualty-statistics-collision-{nam}.csv"
     cot:
       - collision_index
@@ -89,7 +72,7 @@ nguon:
     loai: excel
     duong_dan: data/external/dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx
     sheet_ma: 2024_code_list
-    cot_sheet_ma:                       # ten cot that trong sheet -> ten chuan
+    cot_sheet_ma:                      
       table: bang
       field name: truong
       code/format: ma
@@ -109,20 +92,20 @@ nguon:
 nap:
   khoa_ghep: collision_index
   cot_nam: collision_year
-  bang_trai: nan_nhan                   # moi dong ket qua la mot thuong vong
+  bang_trai: nan_nhan                  
   kieu_ghep: left
   validate: many_to_one
-  hau_to_trung_ten: ["_nan_nhan", ""]   # hau to khi ghep (bang trai, bang phai)
-  cot_bo_sau_ghep: [collision_year_nan_nhan]   # chi de so khop nam, roi bo
-  chinh_sach_mo_coi: loai_va_ghi_log    # hoac: bao_loi
-  so_khoa_mo_coi_ghi_log: 20            # so khoa mau ghi vao nhat ky
-  cot_kiem_so_nan_nhan: number_of_casualties   # lech chi ghi log, khong bao loi
+  hau_to_trung_ten: ["_nan_nhan", ""] 
+  cot_bo_sau_ghep: [collision_year_nan_nhan] 
+  chinh_sach_mo_coi: loai_va_ghi_log   
+  so_khoa_mo_coi_ghi_log: 20         
+  cot_kiem_so_nan_nhan: number_of_casualties 
  
 # ---------------------------------------------------------------------
 # 5. Quy tac lam sach (thu tu: loai trung -> danh muc -> thieu va kieu)
 # ---------------------------------------------------------------------
 lam_sach:
-  cot_bat_buoc:                         # thieu cot -> ThieuCotError
+  cot_bat_buoc:                       
     - collision_index
     - collision_year
     - date
@@ -137,9 +120,9 @@ lam_sach:
     - junction_detail_historic
     - casualty_type
  
-  # Buoc 1 - ban ghi trung (lam dau tien, tren gia tri tho)
+ # Ban ghi trung
   loai_trung:
-    muc: vu                             # do tren bang mot dong moi vu
+    muc: vu                           
     khoa:
       - date
       - time
@@ -149,10 +132,10 @@ lam_sach:
       - number_of_vehicles
       - number_of_casualties
     cot_phai_co_gia_tri: [location_easting_osgr, location_northing_osgr]
-    cot_xac_nhan: casualty_type         # danh sach da sap xep phai giong het
-    quy_tac_giu: ma_nho_hon             # collision_index nho hon theo thu tu chuoi
+    cot_xac_nhan: casualty_type         
+    quy_tac_giu: ma_nho_hon           
  
-  # Buoc 2 - danh muc chua chuan hoa
+  # Danh muc chua chuan hoa
   sua_ma:
     - truong: junction_detail
       cot_tham_chieu: junction_detail_historic
@@ -174,19 +157,19 @@ lam_sach:
     Xe dien ca nhan: ["33"]
     Khac: ["16", "17", "22", "90"]
     Khong xac dinh: ["-1", "99"]
-  nhom_chua_phan_loai: "Chua phan loai" # ma la -> nhom nay, kem canh bao
-  cot_nhan:                             # cot ma -> cot nhan tao moi
+  nhom_chua_phan_loai: "Chua phan loai" 
+  cot_nhan:                            
     road_type: loai_duong
     junction_detail: loai_nut_giao
  
-  # Buoc 3 - gia tri thieu va kieu du lieu
+  # Gia tri thieu va kieu du lieu
   ma_thieu:
     moi_cot_ma: ["-1"]
     rieng: {road_type: ["9"]}
   cot_ma: [police_force, road_type, junction_detail, junction_detail_historic,
            casualty_type, escooter_flag]
   dinh_dang_ngay: "%d/%m/%Y"
-  dinh_dang_gio: "%H:%M"                # 00:01 khong xu ly rieng (ghi o gioi han)
+  dinh_dang_gio: "%H:%M"              
   kieu_cot:
     collision_year: Int16
     location_easting_osgr: Int32
@@ -200,16 +183,16 @@ lam_sach:
  
   # Kiem tra cheo (lech chi ghi canh bao)
   kiem_tra:
-    nam_khop_ngay: true                 # collision_year == nam cua date
-    thu_khop_ngay: true                 # day_of_week (1 = Chu nhat) khop date
+    nam_khop_ngay: true              
+    thu_khop_ngay: true                
  
   cot_giu_lai:
     - collision_index
     - collision_year
     - ngay
-    - thu                               # 0 = thu Hai ... 6 = Chu nhat
-    - gio                               # 0-23
-    - o_gio_tuan                        # thu * 24 + gio, 0-167
+    - thu                              
+    - gio                              
+    - o_gio_tuan                        
     - road_type
     - junction_detail
     - casualty_type
@@ -220,10 +203,10 @@ lam_sach:
   # Don vi dem cho thong_ke_lam_sach (muc 5.2, dieu kien 4)
   thong_ke:
     gia_tri_thieu: [location_easting_osgr, location_northing_osgr, road_type,
-                    junction_detail, casualty_type]   # dem theo o
-    kieu_sai: [date, time]                            # dem theo o
-    danh_muc_chuan_hoa: [junction_detail]             # dem theo o doi ma
-    ban_ghi_trung: dong                               # dem theo dong nan nhan
+                    junction_detail, casualty_type]  
+    kieu_sai: [date, time]                          
+    danh_muc_chuan_hoa: [junction_detail]            
+    ban_ghi_trung: dong                             
  
 # ---------------------------------------------------------------------
 # 6. Phan tich
@@ -231,13 +214,13 @@ lam_sach:
 phan_tich:
   so_thu: 7
   so_gio: 24
-  gio_cao_diem:                         # cua so chinh: 35/168 o, moc 20,8%
-    thu: [0, 1, 2, 3, 4]                # thu Hai - thu Sau
+  gio_cao_diem:                        
+    thu: [0, 1, 2, 3, 4]               
     gio: [7, 8, 9, 15, 16, 17, 18]
-  gio_cao_diem_phu:                     # kiem do ben: 25/168 o, moc 14,9%
+  gio_cao_diem_phu:                    
     thu: [0, 1, 2, 3, 4]
     gio: [8, 15, 16, 17, 18]
-  so_quan_sat_toi_thieu: 1000           # nhom duoi nguong khong xep hang
+  so_quan_sat_toi_thieu: 1000           
   yeu_to:
     nhom_nguoi:
       cot: nhom_nguoi
@@ -248,7 +231,7 @@ phan_tich:
     loai_nut_giao:
       cot: loai_nut_giao
       loai_khoi_xep_hang: ["unknown (self reported)"]
-  so_le: 1                              # so chu so thap phan khi bao cao
+  so_le: 1                           
  
 # ---------------------------------------------------------------------
 # 7. Bieu do va bang ket qua
