@@ -1,24 +1,19 @@
-
-# ---------------------------------------------------------------------
-# 1. Thong tin chung (dung cho tom_tat.json)
-# ---------------------------------------------------------------------
+# 1. Thong tin chung (dung cho tom_tat.json, muc 5.4)
 du_an:
   nhom: "06"
-  thanh_vien: ["25280025", "25280028", "25280082", "25280096"]           
+  thanh_vien: []            
   cau_hoi: >-
     O Great Britain giai doan 2023-2025, thuong vong giao thong duong bo tap
     trung vao nhung khung gio nao trong tuan, va muc tap trung do thay doi
     nhieu nhat theo yeu to nao trong ba yeu to: nhom nguoi tham gia giao
     thong, loai duong hay loai nut giao?
- 
-seed: 2026               
- 
-# ---------------------------------------------------------------------
+
+seed: 2026                  
+
 # 2. Duong dan
-# ---------------------------------------------------------------------
 duong_dan:
-  raw: data/raw                       
-  external: data/external              
+  raw: data/raw                         
+  external: data/external               
   interim: data/interim
   processed: data/processed
   ket_qua: ket_qua
@@ -29,15 +24,15 @@ duong_dan:
   tep_sau_nap: data/interim/bang_ghep.pkl
   tep_sau_lam_sach: data/processed/bang_sach.pkl
   tep_sau_phan_tich: data/processed/ket_qua_phan_tich.json
- 
+
 # ---------------------------------------------------------------------
 # 3. Nguon du lieu (khau nap)
 # ---------------------------------------------------------------------
 nguon:
-  cac_nam: [2023, 2024, 2025]          
+  cac_nam: [2023, 2024, 2025]         
   ma_hoa: utf-8
   phan_cach: ","
- 
+
   va_cham:
     ten: "va cham {nam}"
     loai: csv
@@ -56,7 +51,7 @@ nguon:
       - road_type
       - junction_detail
       - junction_detail_historic
- 
+
   nan_nhan:
     ten: "nan nhan {nam}"
     loai: csv
@@ -66,7 +61,7 @@ nguon:
       - collision_year
       - casualty_type
       - escooter_flag
- 
+
   bang_tra:
     ten: "bang tra ma DfT 2025"
     loai: excel
@@ -85,27 +80,26 @@ nguon:
       2024 format variable: truong_moi
       2024 format value: ma_moi
     truong_chuyen_doi: junction_detail_historic
- 
+
 # ---------------------------------------------------------------------
 # 4. Quy tac nap va ghep
 # ---------------------------------------------------------------------
 nap:
   khoa_ghep: collision_index
   cot_nam: collision_year
-  bang_trai: nan_nhan                  
+  bang_trai: nan_nhan                   
   kieu_ghep: left
   validate: many_to_one
-  hau_to_trung_ten: ["_nan_nhan", ""] 
-  cot_bo_sau_ghep: [collision_year_nan_nhan] 
-  chinh_sach_mo_coi: loai_va_ghi_log   
-  so_khoa_mo_coi_ghi_log: 20         
-  cot_kiem_so_nan_nhan: number_of_casualties 
- 
+  hau_to_trung_ten: ["_nan_nhan", ""]   
+  cot_bo_sau_ghep: [collision_year_nan_nhan]   
+  chinh_sach_mo_coi: loai_va_ghi_log    
+  so_khoa_mo_coi_ghi_log: 20            
+  cot_kiem_so_nan_nhan: number_of_casualties   
 # ---------------------------------------------------------------------
 # 5. Quy tac lam sach (thu tu: loai trung -> danh muc -> thieu va kieu)
 # ---------------------------------------------------------------------
 lam_sach:
-  cot_bat_buoc:                       
+  cot_bat_buoc:                         
     - collision_index
     - collision_year
     - date
@@ -119,10 +113,10 @@ lam_sach:
     - junction_detail
     - junction_detail_historic
     - casualty_type
- 
- # Ban ghi trung
+
+  # Buoc 1 - ban ghi trung (lam dau tien, tren gia tri tho)
   loai_trung:
-    muc: vu                           
+    muc: vu
     khoa:
       - date
       - time
@@ -133,9 +127,9 @@ lam_sach:
       - number_of_casualties
     cot_phai_co_gia_tri: [location_easting_osgr, location_northing_osgr]
     cot_xac_nhan: casualty_type         
-    quy_tac_giu: ma_nho_hon           
- 
-  # Danh muc chua chuan hoa
+    quy_tac_giu: ma_nho_hon             
+
+  # Buoc 2 - danh muc chua chuan hoa
   sua_ma:
     - truong: junction_detail
       cot_tham_chieu: junction_detail_historic
@@ -158,18 +152,22 @@ lam_sach:
     Khac: ["16", "17", "22", "90"]
     Khong xac dinh: ["-1", "99"]
   nhom_chua_phan_loai: "Chua phan loai" 
-  cot_nhan:                            
+  cot_nhan:                             
     road_type: loai_duong
     junction_detail: loai_nut_giao
- 
-  # Gia tri thieu va kieu du lieu
+
+  # Buoc 3 - gia tri thieu va kieu du lieu
   ma_thieu:
     moi_cot_ma: ["-1"]
+    o_rong_la_thieu: true
     rieng: {road_type: ["9"]}
+
+  xu_ly_thieu:
+    giu_dong_thieu: [location_easting_osgr, location_northing_osgr]
   cot_ma: [police_force, road_type, junction_detail, junction_detail_historic,
            casualty_type, escooter_flag]
   dinh_dang_ngay: "%d/%m/%Y"
-  dinh_dang_gio: "%H:%M"              
+  dinh_dang_gio: "%H:%M"                
   kieu_cot:
     collision_year: Int16
     location_easting_osgr: Int32
@@ -180,17 +178,17 @@ lam_sach:
     road_type: category
     junction_detail: category
     casualty_type: category
- 
+
   # Kiem tra cheo (lech chi ghi canh bao)
   kiem_tra:
-    nam_khop_ngay: true              
-    thu_khop_ngay: true                
- 
+    nam_khop_ngay: true                 
+    thu_khop_ngay: true                 
+
   cot_giu_lai:
     - collision_index
     - collision_year
     - ngay
-    - thu                              
+    - thu                               
     - gio                              
     - o_gio_tuan                        
     - road_type
@@ -199,25 +197,25 @@ lam_sach:
     - nhom_nguoi
     - loai_duong
     - loai_nut_giao
- 
+
   # Don vi dem cho thong_ke_lam_sach (muc 5.2, dieu kien 4)
   thong_ke:
     gia_tri_thieu: [location_easting_osgr, location_northing_osgr, road_type,
-                    junction_detail, casualty_type]  
-    kieu_sai: [date, time]                          
-    danh_muc_chuan_hoa: [junction_detail]            
-    ban_ghi_trung: dong                             
- 
+                    junction_detail, casualty_type]
+    kieu_sai: [date, time]                            
+    danh_muc_chuan_hoa: [junction_detail]             
+    ban_ghi_trung: dong                               
+
 # ---------------------------------------------------------------------
 # 6. Phan tich
 # ---------------------------------------------------------------------
 phan_tich:
   so_thu: 7
   so_gio: 24
-  gio_cao_diem:                        
-    thu: [0, 1, 2, 3, 4]               
+  gio_cao_diem:                         
+    thu: [0, 1, 2, 3, 4]                
     gio: [7, 8, 9, 15, 16, 17, 18]
-  gio_cao_diem_phu:                    
+  gio_cao_diem_phu:                     
     thu: [0, 1, 2, 3, 4]
     gio: [8, 15, 16, 17, 18]
   so_quan_sat_toi_thieu: 1000           
@@ -231,8 +229,8 @@ phan_tich:
     loai_nut_giao:
       cot: loai_nut_giao
       loai_khoi_xep_hang: ["unknown (self reported)"]
-  so_le: 1                           
- 
+  so_le: 1                              
+
 # ---------------------------------------------------------------------
 # 7. Bieu do va bang ket qua
 # ---------------------------------------------------------------------
@@ -245,12 +243,12 @@ bieu_do:
     h3: h3_loai_duong.png
     h4: h4_loai_nut_giao.png
   ve_moc_dan_deu: true
- 
+
 bang:
   b1: b1_ma_tran_gio_tuan.csv
   b2: b2_ty_le_cao_diem_theo_yeu_to.csv
   b3: b3_xep_hang_yeu_to.csv
- 
+
 # ---------------------------------------------------------------------
 # 8. Nhat ky
 # ---------------------------------------------------------------------
@@ -258,4 +256,3 @@ nhat_ky:
   muc_do: INFO
   ma_hoa: utf-8
   dinh_dang: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
- 

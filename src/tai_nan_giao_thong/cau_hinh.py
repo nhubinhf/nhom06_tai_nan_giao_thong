@@ -1,5 +1,3 @@
-"""Doc va kiem tra tep cau hinh cau_hinh.yaml."""
-
 import os
 from pathlib import Path
 
@@ -10,7 +8,6 @@ from .lop_co_so import CauHinhError
 
 class CauHinh:
     """Doc, kiem tra cau_hinh.yaml va cap gia tri cho cac lop khac.
-
     Moi duong dan trong tep la tuong doi, tinh tu thu muc chua tep cau hinh.
 
     Tham so:
@@ -78,7 +75,6 @@ class CauHinh:
     @classmethod
     def mac_dinh(cls) -> "CauHinh":
         """Doc tep cau hinh dang dung cho lan chay hien tai.
-
         Lay tep ghi trong bien moi truong STATS19_CAU_HINH neu co,
         neu khong thi lay cau_hinh.yaml o thu muc goc cua kho.
 
