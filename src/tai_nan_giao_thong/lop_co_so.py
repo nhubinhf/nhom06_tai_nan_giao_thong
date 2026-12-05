@@ -1,0 +1,111 @@
+"""Lop truu tuong va lop dung chung cua chuong trinh.
+
+Module gom ba ngoai le rieng cua chuong trinh va giao dien chung
+NguonDuLieu cho moi loai nguon du lieu.
+"""
+
+import logging
+from abc import ABC, abstractmethod
+
+import pandas as pd
+
+
+class LoiDuLieu(Exception):
+    """Goc cua moi ngoai le do chuong trinh chu dong phat ra."""
+
+
+class ThieuCotError(LoiDuLieu):
+    """Bang hoac tep thieu cot bat buoc.
+
+    Tham so:
+        tep: ten tep (hoac ten bang) bi thieu cot.
+        cot: danh sach ten cot bi thieu.
+    """
+
+    def __init__(self, tep: str, cot: list[str]) -> None:
+        super().__init__(f"Tep {tep} thieu cot: {', '.join(cot)}")
+        self.tep = tep
+        self.cot = cot
+
+
+class CauHinhError(LoiDuLieu):
+    """Tep cau hinh thieu khoa hoac co gia tri sai."""
+
+
+class NguonDuLieu(ABC):
+    """Giao dien nap chung cho moi loai nguon du lieu.
+
+    Moi lop con doc mot loai nguon (CSV, Excel...) va tra ve mot bang.
+
+    Tham so:
+        ten: ten ngan cua nguon, dung trong nhat ky va thong bao loi.
+    """
+
+    def __init__(self, ten: str) -> None:
+        self._ten = ten
+        self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
+
+    @property
+    def ten(self) -> str:
+        """Ten ngan cua nguon."""
+        return self._ten
+
+    @abstractmethod
+    def doc(self) -> pd.DataFrame:
+        """Doc nguon va tra ve mot bang.
+
+        Tra ve:
+            Bang du lieu cua nguon.
+            
+        Ngoai le:
+            LoiDuLieu: khi khong doc duoc nguon.
+        """
+
+    def kiem_tra_cot(self, cot_co: list[str], cot_can: list[str], tep: str) -> None:
+        """Kiem tra bang co day du cac cot bat buoc hay khong.
+
+        Tham so:
+            cot_co: danh sach ten cot co trong bang.
+            cot_can: danh sach ten cot bat buoc.
+            tep: ten tep hoac bang can kiem tra.
+            
+        Tra ve:
+            None.
+            
+        Ngoai le:
+            ThieuCotError: khi thieu it nhat mot cot.
+        """
+        thieu = [cot for cot in cot_can if cot not in cot_co]
+        if thieu:
+            raise ThieuCotError(tep, thieu)
+
+    def kiem_tra_bang(self, bang: pd.DataFrame, cot_khoa: list[str], tep: str) -> None:
+        """Kiem tra bang hop le, khong rong va cac cot khoa khong toan gia tri thieu.
+        
+        Ham co goi kiem_tra_cot de dam bao cot bat buoc ton tai truoc khi truy cap du lieu.
+
+        Tham so:
+            bang: bang du lieu vua doc (cac o thieu la chuoi rong hoac NA).
+            cot_khoa: danh sach cot khong duoc thieu toan bo.
+            tep: ten tep hoac bang can kiem tra.
+            
+        Tra ve:
+            None.
+            
+        Ngoai le:
+            LoiDuLieu: khi du lieu dau vao khong phai pandas DataFrame,
+                bang rong, hoac mot cot khoa toan gia tri thieu.
+            ThieuCotError: khi bang thieu it nhat mot cot khoa.
+        """
+        if not isinstance(bang, pd.DataFrame):
+            raise LoiDuLieu(f"Tep {tep}: du lieu dau vao khong phai pandas DataFrame")
+        if bang.empty:
+            raise LoiDuLieu(f"Tep {tep} khong co dong du lieu nao (bang rong)")
+        self.kiem_tra_cot(bang.columns.tolist(), cot_khoa, tep)
+        for cot in cot_khoa:
+            gia_tri = bang[cot].astype("string").str.strip()
+            if (gia_tri.isna() | (gia_tri == "")).all():
+                raise LoiDuLieu(f"Tep {tep}: cot {cot} toan gia tri thieu")
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(ten={self._ten!r})"
