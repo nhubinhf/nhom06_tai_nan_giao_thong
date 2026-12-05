@@ -66,7 +66,7 @@ class NguonCsvStats19(NguonDuLieu):
             thieu = []
             for nam in self._cac_nam:
                 ten_tep = self._mau_tep.format(nam=nam)
-                tep_theo_nam[nam] = self._thu_muc/ten_tep
+                tep_theo_nam[nam] = self._thu_muc / ten_tep
             for tep in tep_theo_nam.values():
                 if not tep.is_file():
                     thieu.append(str(tep))
@@ -91,7 +91,7 @@ class NguonCsvStats19(NguonDuLieu):
             Bang gom cac cot trong cau hinh, toan kieu chuoi, chi so 0..n-1.
         Ngoai le:
             ThieuCotError: khi mot tep thieu cot.
-            LoiDuLieu: khi thieu tep, tep rong hoac cot khoa toan thieu.
+            LoiDuLieu: khi thieu tep, tep rong, sai ma hoa hoac cot khoa toan thieu.
         """
         self._so_dong_theo_tep = {}
         cac_phan = []
@@ -103,11 +103,20 @@ class NguonCsvStats19(NguonDuLieu):
                     sep=self._phan_cach,
                     encoding=self._ma_hoa,
                 ).columns.tolist()
+                self.kiem_tra_cot(tieu_de, self._cot, tep.name)
+                phan = pd.read_csv(
+                    tep,
+                    usecols=self._cot,
+                    dtype=str,
+                    keep_default_na=False,
+                    sep=self._phan_cach,
+                    encoding=self._ma_hoa,
+                )[self._cot]
             except pd.errors.EmptyDataError as loi:
                 raise LoiDuLieu(f"Tep {tep.name}: bang rong, khong co tieu de") from loi
-            self.kiem_tra_cot(tieu_de, self._cot, tep.name)
-            phan = pd.read_csv(tep, usecols=self._cot, dtype=str, keep_default_na=False,
-                               sep=self._phan_cach, encoding=self._ma_hoa)[self._cot]
+            except UnicodeDecodeError as loi:
+                raise LoiDuLieu(
+                    f"Tep {tep.name}: khong doc duoc voi ma hoa {self._ma_hoa}") from loi
             self.kiem_tra_bang(phan, self._cot_khoa, tep.name)
             so_dong = len(phan)
             self._so_dong_theo_tep[tep.name] = so_dong
@@ -115,7 +124,7 @@ class NguonCsvStats19(NguonDuLieu):
                 "Doc %s: %d dong x %d cot",
                 tep.name,
                 so_dong,
-                len(self._cot)
+                len(self._cot),
             )
             cac_phan.append(phan)
         bang = pd.concat(cac_phan, ignore_index=True)
@@ -188,7 +197,8 @@ class NguonBangTraMaExcel(NguonDuLieu):
             Bang chi gom cac cot chuan, toan kieu chuoi.
         Ngoai le:
             ThieuCotError: khi trang tinh thieu cot.
-            LoiDuLieu: khi khong co tep, khong co trang tinh hoac khong con dong nao.
+            LoiDuLieu: khi khong co tep, khong doc duoc tep Excel, khong co trang tinh,
+                trang tinh trong hoac khong con dong nao sau khi loc.
         """
         if not self._tep.is_file():
             raise LoiDuLieu(f"Khong tim thay tep bang tra {self._tep}")
