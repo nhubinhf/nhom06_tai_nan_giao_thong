@@ -1,7 +1,7 @@
 # 1. Thong tin chung (dung cho tom_tat.json, muc 5.4)
 du_an:
   nhom: "06"
-  thanh_vien: []            
+  thanh_vien: ["25280025", "25280028", "25280082", "25280096"]            
   cau_hoi: >-
     O Great Britain giai doan 2023-2025, thuong vong giao thong duong bo tap
     trung vao nhung khung gio nao trong tuan, va muc tap trung do thay doi
