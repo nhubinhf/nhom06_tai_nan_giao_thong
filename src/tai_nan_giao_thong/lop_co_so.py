@@ -109,3 +109,47 @@ class NguonDuLieu(ABC):
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(ten={self._ten!r})"
+    
+    
+class BuocLamSach(ABC):
+    """Khuon chung cho moi buoc lam sach (loai trung, chuan hoa danh muc,...)
+    
+    Moi lop con lam 1 viec, nhan vao 1 bang va tra ve 1 bang moi, dong thoi
+    dem so o va so dong da xu ly.
+    
+    Tham so:
+        ten: ten ngan cua buoc, dung trong nhat ky.
+    """
+    def __init__(self, ten: str) -> None:
+        self._ten = ten
+        self._thong_ke: dict[str, int] = {}
+        self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
+    
+    @property
+    def ten(self):
+        """Tra ve ten cua buoc do."""
+        return self._ten
+    
+    def thong_ke(self):
+        """Tra ve ban sao dictionary thong ke so o hoac so dong da xu ly voi lan chay gan nhat."""
+        return dict(self._thong_ke)
+    
+    @abstractmethod
+    def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Ap dung buoc lam sach len 1 bang.
+        
+        Day la phuong thuc truu tuong, cac lop con se dinh nghia cach xu ly cu the.
+        
+        Tham so:
+            bang: bang dau vao.
+        
+        Tra ve:
+            Bang moi da xu ly (ban sao).    
+        
+        Ngoai le:
+            LoiDuLieu: khi bang do khong the xu ly duoc.
+        """
+    
+    def __repr__(self):
+        return f"{type(self).__name__} (ten = {self._ten!r})"
+            
