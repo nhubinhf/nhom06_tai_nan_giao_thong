@@ -1,7 +1,6 @@
 """Doc CSV STATS19 theo nam va hai sheet bang tra ma Excel"""
 
 import logging
-import re
 from pathlib import Path
 from zipfile import BadZipFile
 
@@ -73,12 +72,12 @@ class NguonCsvStats19(NguonDuLieu):
             if thieu:
                 raise LoiDuLieu(f"Bang {self.ten}: khong tim thay tep {', '.join(thieu)}")
             return dict(sorted(tep_theo_nam.items()))
-        khuon = re.compile(re.escape(self._mau_tep).replace(re.escape("{nam}"), r"(\d{4})"))
+        dau, cuoi = self._mau_tep.split("{nam}")
         tep_theo_nam = {}
         for tep in self._thu_muc.glob(self._mau_tep.replace("{nam}", "*")):
-            khop = khuon.fullmatch(tep.name)
-            if khop:
-                tep_theo_nam[int(khop.group(1))] = tep
+            nam = tep.name[len(dau):len(tep.name) - len(cuoi)]
+            if len(nam) == 4 and nam.isdigit():
+                tep_theo_nam[int(nam)] = tep
         if not tep_theo_nam:
             raise LoiDuLieu(f"Bang {self.ten}: khong co tep nao khop mau "
                             f"{self._mau_tep} trong {self._thu_muc}")
@@ -112,23 +111,19 @@ class NguonCsvStats19(NguonDuLieu):
                     sep=self._phan_cach,
                     encoding=self._ma_hoa,
                 )[self._cot]
-            except pd.errors.EmptyDataError as loi:
-                raise LoiDuLieu(f"Tep {tep.name}: bang rong, khong co tieu de") from loi
-            except UnicodeDecodeError as loi:
-                raise LoiDuLieu(
-                    f"Tep {tep.name}: khong doc duoc voi ma hoa {self._ma_hoa}") from loi
+            except pd.errors.EmptyDataError:
+                raise LoiDuLieu(f"Tep {tep.name}: bang rong, khong co tieu de")
+            except pd.errors.ParserError:
+                raise LoiDuLieu(f"Tep {tep.name}: sai dinh dang CSV, khong doc duoc")
+            except UnicodeDecodeError:
+                raise LoiDuLieu(f"Tep {tep.name}: khong doc duoc voi ma hoa {self._ma_hoa}")
             self.kiem_tra_bang(phan, self._cot_khoa, tep.name)
             so_dong = len(phan)
             self._so_dong_theo_tep[tep.name] = so_dong
-            self._log.info(
-                "Doc %s: %d dong x %d cot",
-                tep.name,
-                so_dong,
-                len(self._cot),
-            )
+            self._log.info(f"Doc {tep.name}: {so_dong} dong x {len(self._cot)} cot")
             cac_phan.append(phan)
         bang = pd.concat(cac_phan, ignore_index=True)
-        self._log.info("Bang %s sau khi noi doc: %d dong", self.ten, len(bang))
+        self._log.info(f"Bang {self.ten} sau khi noi doc: {len(bang)} dong")
         return bang
 
     def __repr__(self) -> str:
@@ -206,9 +201,9 @@ class NguonBangTraMaExcel(NguonDuLieu):
             with pd.ExcelFile(self._tep) as sach:
                 if self._sheet not in sach.sheet_names:
                     raise LoiDuLieu(f"Tep {self._tep.name} khong co trang tinh {self._sheet}")
-                bang = sach.parse(sheet_name=self._sheet, dtype=str, keep_default_na=False)
-        except (OSError, ValueError, BadZipFile) as loi:
-            raise LoiDuLieu(f"Khong doc duoc tep Excel {self._tep}") from loi
+                bang = pd.read_excel(sach, sheet_name=self._sheet, dtype=str, keep_default_na=False)
+        except (OSError, ValueError, BadZipFile):
+            raise LoiDuLieu(f"Khong doc duoc tep Excel {self._tep}")
         ten_tep = f"{self._tep.name} [{self._sheet}]"
         if bang.empty and len(bang.columns) == 0:
             raise LoiDuLieu(f"Tep {ten_tep}: bang rong")
@@ -221,7 +216,7 @@ class NguonBangTraMaExcel(NguonDuLieu):
         dong_can_giu = bang[self._cot_loc].isin(self._gia_tri_loc)
         bang=bang[dong_can_giu].reset_index(drop=True)
         self.kiem_tra_bang(bang, [self._cot_loc], ten_tep)
-        self._log.info("Doc %s: %d dong sau khi loc", ten_tep, len(bang))
+        self._log.info(f"Doc {ten_tep}: {len(bang)} dong sau khi loc")
         return bang
 
 class BoNapDuLieu:
