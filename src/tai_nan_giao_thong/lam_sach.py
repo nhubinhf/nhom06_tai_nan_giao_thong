@@ -102,3 +102,72 @@ class BangTraMa:
     def __repr__(self) -> str:
         """Tra ve bieu dien chuoi cua doi tuong."""
         return f"BangTraMa(so_ma={len(self)})"
+class BoChuanHoaDanhMuc(BuocLamSach):
+    """Sua ma sai, gan nhan chu cho cot ma va gom casualty_type thanh nhom nguoi.
+
+    Tham so:
+        bang_tra: doi tuong BangTraMa (quan he chua).
+        quy_tac: khoi lam_sach cua cau hinh.
+    Ngoai le:
+        CauHinhError: khi khoi lam_sach thieu khoa bat buoc
+    """
+
+    def __init__(self, bang_tra: BangTraMa, quy_tac: dict) -> None:
+        super().__init__("chuan_hoa_danh_muc")
+        cac_khoa = ("sua_ma", "nhom_nguoi", "nhom_chua_phan_loai", "cot_nhan")
+        for khoa in cac_khoa:
+            if khoa not in quy_tac:
+                raise CauHinhError(f"Thieu khoa lam_sach.{khoa}")
+        self._bang_tra = bang_tra
+        self._sua_ma = list(quy_tac["sua_ma"])
+        khoa_sua_ma = (
+            "truong", "cot_tham_chieu", "khi_ma_hien_tai",
+            "khi_ma_tham_chieu", "doi_thanh",
+        )
+        for i, quy_tac_sua in enumerate(self._sua_ma):
+            for khoa in khoa_sua_ma:
+                if khoa not in quy_tac_sua:
+                    raise CauHinhError(f"Thieu khoa lam_sach.sua_ma[{i}].{khoa}")
+        self._nhom_nguoi = dict(quy_tac["nhom_nguoi"])
+        self._nhom_chua_phan_loai = quy_tac["nhom_chua_phan_loai"]
+        self._cot_nhan = dict(quy_tac["cot_nhan"])
+
+    def sua_ma(self, bang: pd.DataFrame) -> int:
+        """Sua ma theo khoi sua_ma, vd junction_detail -1 thanh 99 khi ma cu la 99.
+
+        Tham so:
+            bang: bang dang xu ly (bi sua truc tiep, la ban sao trong ap_dung).
+        Tra ve:
+            So o da doi ma.
+        """
+        tong_so_o = 0
+        for quy_tac in self._sua_ma:
+            truong = quy_tac["truong"]
+            mat_na_hien_tai = bang[truong] == quy_tac["khi_ma_hien_tai"]
+            mat_na_tham_chieu = bang[quy_tac["cot_tham_chieu"]] == quy_tac["khi_ma_tham_chieu"]
+            mat_na = mat_na_hien_tai & mat_na_tham_chieu
+
+            bang.loc[mat_na, truong] = quy_tac["doi_thanh"]  # ghi dung cho can (Bai 13)
+            so_o = int(mat_na.sum())
+            tong_so_o = tong_so_o + so_o
+            self._log.info(f"Sua ma {truong}: {so_o} o tu {quy_tac['khi_ma_hien_tai']} "
+                           f"thanh {quy_tac['doi_thanh']}")
+        return tong_so_o
+
+    def gan_nhan(self, bang: pd.DataFrame) -> None:
+        """Tao cot nhan chu tu cot ma, vd road_type -> loai_duong.
+
+        Tham so:
+            bang: bang dang xu ly (them cot truc tiep).
+        Tra ve:
+            None.
+        Ngoai le:
+            LoiDuLieu: khi bang tra khong co truong can gan nhan
+        """
+        for cot_ma, cot_nhan in self._cot_nhan.items():
+            tu_dien = self._bang_tra.tu_dien_nhan(cot_ma)
+            bang[cot_nhan] = bang[cot_ma].map(tu_dien)
+
+            so_khong_co_nhan = int(bang[cot_nhan].isna().sum())
+            if so_khong_co_nhan > 0:
+                self._log.warning(f"{cot_ma}: {so_khong_co_nhan} o co ma khong co trong bang tra")
