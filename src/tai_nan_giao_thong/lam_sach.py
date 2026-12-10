@@ -5,6 +5,87 @@ import pandas as pd
 from .cau_hinh import CauHinh
 from .lop_co_so import BuocLamSach, CauHinhError, LoiDuLieu, ThieuCotError
 from .nap import NguonBangTraMaExcel
+
+def noi_danh_sach(cot: pd.Series) -> str:
+    """Noi cac gia tri cua mot cot thanh mot chuoi da sap xep, vd "0,9,9".
+
+    Tham so:
+        cot: cac gia tri casualty_type cua mot vu.
+
+    Tra ve:
+        Chuoi cac gia tri, sap tang dan theo so, ngan cach bang dau phay.
+    """
+    cac_ma = sorted(int(ma) for ma in cot.dropna() if str(ma).strip() != "")
+    return ",".join(str(ma) for ma in cac_ma)
+
+
+class BoLoaiTrung(BuocLamSach):
+    """Tim cac vu va cham bi nhap hai lan va bo ban sau.
+
+    Hai vu la trung khi giong nhau o moi cot khoa, co du toa do va co cung
+    danh sach casualty_type. Giu vu co collision_index nho hon.
+
+    Tham so:
+        quy_tac: khoi lam_sach.loai_trung cua cau hinh.
+    """
+
+    def __init__(self, quy_tac: dict) -> None:
+        super().__init__("loai_trung")
+        self._khoa = list(quy_tac["khoa"])
+        self._cot_phai_co = list(quy_tac["cot_phai_co_gia_tri"])
+        self._cot_xac_nhan = quy_tac["cot_xac_nhan"]
+
+    def tim_vu_trung(self, bang: pd.DataFrame) -> list[str]:
+        """Tim collision_index cua cac vu bi trung can bo.
+
+        Tham so:
+            bang: bang ghep, moi dong mot nan nhan.
+            
+        Tra ve:
+            Danh sach collision_index can bo.
+        """
+        # Thu ve bang moi, moi vu mot dong
+        cac_cot = ["collision_index"] + self._khoa
+        bang_vu = bang[cac_cot].drop_duplicates(subset="collision_index")
+
+        # Danh sach casualty_type cua tung vu
+        danh_sach = bang.groupby("collision_index")[self._cot_xac_nhan].agg(noi_danh_sach)
+        danh_sach = danh_sach.reset_index()                  # Chuyen Series thanh DataFrame 
+        danh_sach.columns = ["collision_index", "danh_sach"]  # Dat lai ten cac cot
+        bang_vu = bang_vu.merge(danh_sach, on="collision_index")
+
+        # Chi xet vu co du cac cot toa do bat buoc
+        for cot in self._cot_phai_co:
+            mat_na_co = bang_vu[cot].notna()
+            mat_na_rong = bang_vu[cot].astype(str).str.strip() != ""
+            mat_na_co = mat_na_co & mat_na_rong
+            bang_vu = bang_vu[mat_na_co]
+
+        # Sap theo collision_index de vu nho hon dung truoc va se loai bo cac vu dung sau neu co
+        bang_vu = bang_vu.sort_values("collision_index")
+        mat_na_trung = bang_vu.duplicated(subset=self._khoa + ["danh_sach"], keep="first")
+        return bang_vu[mat_na_trung]["collision_index"].tolist()
+
+    def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Bo moi dong nan nhan thuoc cac vu trung.
+
+        Tham so:
+            bang: bang ghep (khong bi sua).
+            
+        Tra ve:
+            Bang moi da bo cac dong trung.
+        """
+        cac_vu_bo = self.tim_vu_trung(bang)
+        mat_na_bo = bang["collision_index"].isin(cac_vu_bo)
+        ket_qua = bang[~mat_na_bo].reset_index(drop=True)  # ~ la phu dinh
+
+        so_dong_bo = len(bang) - len(ket_qua)
+        self._thong_ke = {"ban_ghi_trung": so_dong_bo}
+        self._log.info(f"Loai trung: bo {len(cac_vu_bo)} vu ({so_dong_bo} dong nan nhan), "
+                       f"vi du: {cac_vu_bo[:5]}")
+        return ket_qua
+
+
 class BangTraMa:
     """Tra ma so sang nhan chu theo bang tra ma DfT (data guide).
 
