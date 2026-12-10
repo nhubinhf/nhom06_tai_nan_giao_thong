@@ -252,3 +252,47 @@ class BoChuanHoaDanhMuc(BuocLamSach):
             so_khong_co_nhan = int(bang[cot_nhan].isna().sum())
             if so_khong_co_nhan > 0:
                 self._log.warning(f"{cot_ma}: {so_khong_co_nhan} o co ma khong co trong bang tra")
+    def gom_nhom_nguoi(self, bang: pd.DataFrame) -> None:
+        """Gom casualty_type thanh cot nhom_nguoi theo khoi nhom_nguoi.
+
+        Tham so:
+            bang: bang dang xu ly (them cot truc tiep).
+        Tra ve:
+            None.
+        """
+        # Dao tu dien: {"Xe dap": ["1"]} -> {"1": "Xe dap"}
+        ma_sang_nhom = {}
+        for ten_nhom, cac_ma in self._nhom_nguoi.items():
+            for ma in cac_ma:
+                ma_sang_nhom[ma] = ten_nhom
+
+        bang["nhom_nguoi"] = bang["casualty_type"].map(ma_sang_nhom)
+
+        # Ma la = ma co trong du lieu nhung khong co trong bang tra (Bai 16: tru hai tap)
+        cac_ma_la = set(bang["casualty_type"].dropna()) - set(ma_sang_nhom)
+        if cac_ma_la:
+            mat_na_la = bang["casualty_type"].isin(cac_ma_la)
+            bang.loc[mat_na_la, "nhom_nguoi"] = self._nhom_chua_phan_loai
+            self._log.warning(f"{int(mat_na_la.sum())} dong co casualty_type la "
+                              f"{sorted(cac_ma_la)}, xep vao '{self._nhom_chua_phan_loai}'")
+
+    def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Sua ma, gan nhan va gom nhom nguoi.
+
+        Tham so:
+            bang: bang sau buoc loai trung (khong bi sua).
+        Tra ve:
+            Bang moi co them cot loai_duong, loai_nut_giao, nhom_nguoi.
+        Ngoai le:
+            LoiDuLieu: khi bang tra khong co truong can gan nhan.
+        """
+        ket_qua = bang.copy()
+        so_o_doi_ma = self.sua_ma(ket_qua)
+        self.gan_nhan(ket_qua)
+        self.gom_nhom_nguoi(ket_qua)
+
+        self._thong_ke = {"danh_muc_chuan_hoa": so_o_doi_ma}
+        self._log.info(f"Chuan hoa danh muc: doi {so_o_doi_ma} o, "
+                       f"bang tra dang dung: {self._bang_tra!r}")
+        return ket_qua
+
