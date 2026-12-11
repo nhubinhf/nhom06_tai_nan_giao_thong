@@ -296,10 +296,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
                        f"bang tra dang dung: {self._bang_tra!r}")
         return ket_qua
 
-# =====================================================================
-# KHAU 3 - Gia tri thieu
-# Nguoi phu trach: Khanh An  |  Buoc 4  |  Test: test_bo_xu_ly_gia_tri_thieu_*
-# =====================================================================
+
 def kiem_tra_cot_can(bang: pd.DataFrame, cot_can: list[str], ten_buoc: str) -> None:
     """Bao loi ro rang khi bang thieu cot ma khau 3 hoac khau 4 can dung.
 
@@ -416,10 +413,6 @@ class BoXuLyGiaTriThieu(BuocLamSach):
         return ket_qua
 
 
-# =====================================================================
-# KHAU 4 - Kieu du lieu va cot gio trong tuan
-# Nguoi phu trach: Khanh An  |  Buoc 4  |  Test: test_bo_chuyen_kieu_thoi_gian_*
-# =====================================================================
 class BoChuyenKieuThoiGian(BuocLamSach):
     """Doc ngay gio, tao cot gio trong tuan, doi kieu cot va kiem tra cheo.
 
