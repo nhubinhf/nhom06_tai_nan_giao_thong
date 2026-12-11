@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 
 import pandas as pd
 
@@ -294,5 +294,277 @@ class BoChuanHoaDanhMuc(BuocLamSach):
         self._thong_ke = {"danh_muc_chuan_hoa": so_o_doi_ma}
         self._log.info(f"Chuan hoa danh muc: doi {so_o_doi_ma} o, "
                        f"bang tra dang dung: {self._bang_tra!r}")
+        return ket_qua
+
+# =====================================================================
+# KHAU 3 - Gia tri thieu
+# Nguoi phu trach: Khanh An  |  Buoc 4  |  Test: test_bo_xu_ly_gia_tri_thieu_*
+# =====================================================================
+def kiem_tra_cot_can(bang: pd.DataFrame, cot_can: list[str], ten_buoc: str) -> None:
+    """Bao loi ro rang khi bang thieu cot ma khau 3 hoac khau 4 can dung.
+
+    Tham so:
+        bang: bang dau vao cua buoc.
+        cot_can: cac cot buoc do se doc.
+        ten_buoc: ten buoc, dung trong thong bao loi.
+    Ngoai le:
+        ThieuCotError: khi thieu it nhat mot cot.
+    """
+    thieu = [cot for cot in dict.fromkeys(cot_can) if cot not in bang.columns]
+    if thieu:
+        raise ThieuCotError(f"bang dau vao buoc {ten_buoc}", thieu)
+
+
+class BoXuLyGiaTriThieu(BuocLamSach):
+    """Doi o rong va cac ma thieu thanh gia tri thieu, roi dem so o thieu.
+
+    Khong bo dong nao: o thieu chi duoc dem va ghi nhat ky.
+
+    Tham so:
+        quy_tac: khoi lam_sach cua cau hinh.
+    """
+
+    def __init__(self, quy_tac: dict) -> None:
+        super().__init__("gia_tri_thieu")
+        self._ma_thieu = dict(quy_tac["ma_thieu"])
+        self._cot_ma = list(quy_tac["cot_ma"])
+        self._cot_nhan = dict(quy_tac["cot_nhan"])
+        self._cot_dem_thieu = list(quy_tac["thong_ke"]["gia_tri_thieu"])
+
+    @staticmethod
+    def _mat_na_o_rong(cot: pd.Series) -> pd.Series:
+        """Nhan dien ca chuoi rong va chuoi chi chua khoang trang."""
+        return cot.astype("string").str.strip().eq("").fillna(False)
+
+    @staticmethod
+    def _gia_tri_da_chuan_hoa(cot: pd.Series) -> pd.Series:
+        """Tao day chuoi da cat khoang trang de doi chieu ma thieu."""
+        return cot.astype("string").str.strip()
+
+    def doi_ma_thieu(self, bang: pd.DataFrame) -> None:
+        """Doi o rong, ma -1 va ma thieu rieng (vd road_type 9) thanh pd.NA.
+
+        Tham so:
+            bang: bang dang xu ly (bi sua truc tiep).
+        Tra ve:
+            None.
+        """
+        # O rong/chi co khoang trang o moi cot deu duoc xem la thieu.
+        if self._ma_thieu["o_rong_la_thieu"]:
+            for cot in bang.columns:
+                bang.loc[self._mat_na_o_rong(bang[cot]), cot] = pd.NA
+
+        # Ma chung chi ap dung cho cac cot ma duoc khai bao trong cau hinh.
+        cac_ma_chung = [str(ma).strip() for ma in self._ma_thieu["moi_cot_ma"]]
+        for cot in self._cot_ma:
+            mat_na = self._gia_tri_da_chuan_hoa(bang[cot]).isin(cac_ma_chung)
+            bang.loc[mat_na, cot] = pd.NA
+
+        # Ma thieu rieng cua tung cot, vi du road_type = 9.
+        for cot, cac_ma in self._ma_thieu["rieng"].items():
+            cac_ma_chuan = [str(ma).strip() for ma in cac_ma]
+            mat_na = self._gia_tri_da_chuan_hoa(bang[cot]).isin(cac_ma_chuan)
+            bang.loc[mat_na, cot] = pd.NA
+
+        # Cac cot nhan duoc tao tu cot ma phai thieu theo cot ma tuong ung.
+        for cot_ma, cot_nhan in self._cot_nhan.items():
+            mat_na = bang[cot_ma].isna()
+            bang.loc[mat_na, cot_nhan] = pd.NA
+
+    def dem_o_thieu(self, bang: pd.DataFrame) -> int:
+        """Dem tong so o thieu trong cac cot duoc cau hinh thong ke.
+
+        Tham so:
+            bang: bang da doi ma thieu.
+        Tra ve:
+            Tong so o thieu.
+        """
+        tong = 0
+        for cot in self._cot_dem_thieu:
+            so_o = int(bang[cot].isna().sum())
+            tong += so_o
+            self._log.info(f"Cot {cot}: {so_o} o thieu (giu dong, chi dem)")
+        return tong
+
+    def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Doi ma thieu thanh pd.NA va dem o thieu, khong xoa dong.
+
+        Tham so:
+            bang: bang sau buoc chuan hoa danh muc (khong bi sua).
+        Tra ve:
+            Bang moi co so dong bang bang dau vao.
+        Ngoai le:
+            ThieuCotError: khi thieu cot can xu ly.
+        """
+        cot_can = (
+            self._cot_ma
+            + list(self._ma_thieu["rieng"])
+            + list(self._cot_nhan)
+            + list(self._cot_nhan.values())
+            + self._cot_dem_thieu
+        )
+        kiem_tra_cot_can(bang, cot_can, self.ten)
+
+        ket_qua = bang.copy()
+        self.doi_ma_thieu(ket_qua)
+        so_o_thieu = self.dem_o_thieu(ket_qua)
+
+        self._thong_ke = {"gia_tri_thieu": so_o_thieu}
+        self._log.info(
+            f"Gia tri thieu: {so_o_thieu} o, giu nguyen {len(ket_qua)} dong"
+        )
+        return ket_qua
+
+
+# =====================================================================
+# KHAU 4 - Kieu du lieu va cot gio trong tuan
+# Nguoi phu trach: Khanh An  |  Buoc 4  |  Test: test_bo_chuyen_kieu_thoi_gian_*
+# =====================================================================
+class BoChuyenKieuThoiGian(BuocLamSach):
+    """Doc ngay gio, tao cot gio trong tuan, doi kieu cot va kiem tra cheo.
+
+    Khong bo dong nao: o sai kieu chi duoc dem va ghi nhat ky.
+
+    Tham so:
+        quy_tac: khoi lam_sach cua cau hinh.
+    Ngoai le:
+        CauHinhError: khi thong_ke.kieu_sai co cot ngoai date, time.
+    """
+
+    def __init__(self, quy_tac: dict) -> None:
+        super().__init__("kieu_va_thoi_gian")
+        self._dinh_dang_ngay = quy_tac["dinh_dang_ngay"]
+        self._dinh_dang_gio = quy_tac["dinh_dang_gio"]
+        self._kieu_cot = dict(quy_tac["kieu_cot"])
+        self._kiem_tra = dict(quy_tac["kiem_tra"])
+        self._cot_dem_kieu_sai = list(quy_tac["thong_ke"]["kieu_sai"])
+
+        cot_la = [c for c in self._cot_dem_kieu_sai if c not in ("date", "time")]
+        if cot_la:
+            raise CauHinhError(
+                "lam_sach.thong_ke.kieu_sai chi ho tro cac cot date va time; "
+                f"khong hop le: {cot_la}"
+            )
+
+    def doi_ngay_gio(self, bang: pd.DataFrame) -> int:
+        """Chuyen date/time va tao ngay, thu, gio, o_gio_tuan.
+
+        O rong va o thieu khong tinh la kieu sai. Gia tri khong rong
+        nhung khong dung dinh dang se thanh NaT va duoc tinh la kieu sai.
+
+        Tham so:
+            bang: bang dang xu ly (them cot truc tiep).
+        Tra ve:
+            Tong so o date/time sai theo cac cot trong cau hinh thong ke.
+        """
+        ngay_goc = bang["date"].astype("string").str.strip()
+        gio_goc = bang["time"].astype("string").str.strip()
+
+        ngay = pd.to_datetime(
+            ngay_goc, format=self._dinh_dang_ngay, errors="coerce"
+        )
+        thoi_diem = pd.to_datetime(
+            gio_goc, format=self._dinh_dang_gio, errors="coerce"
+        )
+
+        # Chi dem gia tri co du lieu nhung khong the doc.
+        co_ngay = ngay_goc.ne("").fillna(False).astype(bool)
+        co_gio = gio_goc.ne("").fillna(False).astype(bool)
+        so_o_sai = {
+            "date": int((co_ngay & ngay.isna()).sum()),
+            "time": int((co_gio & thoi_diem.isna()).sum()),
+        }
+        self._log.info(f"Kieu sai: date {so_o_sai['date']} o, time {so_o_sai['time']} o")
+
+        bang["ngay"] = ngay
+        bang["thu"] = ngay.dt.dayofweek.astype("Int8")  # 0 = thu Hai ... 6 = Chu nhat
+        bang["gio"] = thoi_diem.dt.hour.astype("Int8")  # 0 ... 23
+        bang["o_gio_tuan"] = (
+            bang["thu"].astype("Int16") * 24 + bang["gio"].astype("Int16")
+        )  # 0 ... 167; gia tri thieu duoc giu la pd.NA
+
+        return sum(so_o_sai[cot] for cot in self._cot_dem_kieu_sai)
+
+    def doi_kieu(self, bang: pd.DataFrame) -> None:
+        """Doi kieu cac cot theo cau hinh (Int16, Int32, category...).
+
+        O khong phai so trong cot so duoc doi thanh NA va ghi canh bao.
+
+        Ngoai le:
+            LoiDuLieu: khi gia tri la so nhung khong vua kieu dich.
+        """
+        for cot, kieu in self._kieu_cot.items():
+            if kieu == "category":
+                bang[cot] = bang[cot].astype("category")
+                continue
+            goc = bang[cot].astype("string").str.strip()
+            so = pd.to_numeric(bang[cot], errors="coerce")
+            co_gia_tri = goc.ne("").fillna(False).astype(bool)
+            so_sai = int((co_gia_tri & so.isna()).sum())
+            if so_sai:
+                self._log.warning(f"Cot {cot}: {so_sai} o khong phai so, doi thanh NA")
+            try:
+                bang[cot] = so.astype(kieu)
+            except (TypeError, ValueError, OverflowError) as loi:
+                raise LoiDuLieu(
+                    f"Khong the doi cot {cot} sang kieu {kieu}: {loi}"
+                ) from loi
+
+    def kiem_tra_cheo(self, bang: pd.DataFrame) -> None:
+        """Doi chieu nam va thu voi ngay; lech chi canh bao, khong xoa dong."""
+        if self._kiem_tra["nam_khop_ngay"]:
+            nam_ngay = bang["ngay"].dt.year
+            du_lieu_day_du = bang["collision_year"].notna() & bang["ngay"].notna()
+            lech = du_lieu_day_du & (bang["collision_year"] != nam_ngay)
+            self._ghi_ket_qua_kiem_tra(
+                "nam khac nam cua date", int(lech.sum())
+            )
+
+        if self._kiem_tra["thu_khop_ngay"]:
+            # STATS19: 1 = Chu nhat, 2 = thu Hai, ..., 7 = thu Bay.
+            # pandas: 0 = thu Hai, ..., 6 = Chu nhat.
+            thu_stats19 = (bang["thu"].astype("Int16") + 1) % 7 + 1
+            day_of_week = pd.to_numeric(bang["day_of_week"], errors="coerce")
+            du_lieu_day_du = day_of_week.notna() & bang["thu"].notna()
+            lech = du_lieu_day_du & (day_of_week != thu_stats19)
+            self._ghi_ket_qua_kiem_tra(
+                "day_of_week khac thu cua date", int(lech.sum())
+            )
+
+    def _ghi_ket_qua_kiem_tra(self, noi_dung: str, so_dong: int) -> None:
+        """Ghi INFO neu khop, WARNING neu co dong lech."""
+        if so_dong > 0:
+            self._log.warning(f"Kiem tra cheo: {so_dong} dong {noi_dung}")
+        else:
+            self._log.info(f"Kiem tra cheo: 0 dong {noi_dung}")
+
+    def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Chuyen kieu, tao cac cot thoi gian va kiem tra cheo, khong xoa dong.
+
+        Tham so:
+            bang: bang sau buoc xu ly gia tri thieu (khong bi sua).
+        Tra ve:
+            Bang moi co them cot ngay, thu, gio, o_gio_tuan.
+        Ngoai le:
+            ThieuCotError: khi thieu cot can xu ly.
+            LoiDuLieu: khi khong doi duoc kieu cot.
+        """
+        cot_can = ["date", "time"] + list(self._kieu_cot)
+        if self._kiem_tra["nam_khop_ngay"]:
+            cot_can.append("collision_year")
+        if self._kiem_tra["thu_khop_ngay"]:
+            cot_can.append("day_of_week")
+        kiem_tra_cot_can(bang, cot_can, self.ten)
+
+        ket_qua = bang.copy()
+        so_o_kieu_sai = self.doi_ngay_gio(ket_qua)
+        self.doi_kieu(ket_qua)
+        self.kiem_tra_cheo(ket_qua)
+
+        self._thong_ke = {"kieu_sai": so_o_kieu_sai}
+        self._log.info(
+            f"Kieu va thoi gian: {so_o_kieu_sai} o kieu sai, "
+            f"giu nguyen {len(ket_qua)} dong"
+        )
         return ket_qua
 
