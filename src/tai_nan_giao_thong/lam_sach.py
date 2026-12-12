@@ -666,3 +666,112 @@ class BoLamSach:
             mat_na_thieu = gia_tri.isna() | (gia_tri == "")
             if mat_na_thieu.all():
                 raise LoiDuLieu(f"Bang dau vao lam_sach: cot {cot} toan gia tri thieu")
+
+    def lam_sach(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Lan luot thuc hien cac buoc lam sach va chi giu lai cac cot trong cot_giu_lai.
+
+        Tham so:
+            df: bang du lieu duoc tra ve tu ham nap_du_lieu (khong bi sua).
+
+        Tra ve:
+            Bang du lieu sau khi lam sach va giu lai cac cot can thiet.
+
+        Ngoai le:
+            ThieuCotError: khi bang du lieu thieu cot bat buoc.
+            LoiDuLieu: khi bang rong hoac co cot bat buoc toan gia tri thieu.
+        """
+        self.kiem_tra_dau_vao(df)
+        self._log.info(f"Bat dau lam sach: {len(df)} dong, {self!r}")
+
+        bang = df.copy()  # khong sua truc tiep vao df
+        for buoc in self._cac_buoc:
+            so_dong_truoc = len(bang)
+            bang = buoc.ap_dung(bang)
+            so_dong_bo = so_dong_truoc - len(bang)
+            self._log.info(f"Buoc {buoc.ten}: vao {so_dong_truoc} dong, ra {len(bang)} dong, "
+                           f"bo {so_dong_bo} dong")
+
+        ket_qua = bang[self._cot_giu_lai].reset_index(drop=True)
+        self._log.info(f"Ket thuc lam sach ({len(self)} buoc): vao {len(df)} dong, "
+                       f"ra {len(ket_qua)} dong x {ket_qua.shape[1]} cot")
+        return ket_qua
+
+    def thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+        """Thong ke so o hoac so dong duoc xu ly trong qua trinh lam sach bang du lieu.
+
+        Tham so:
+            truoc: bang du lieu truoc khi lam sach.
+            sau: bang du lieu sau khi lam sach, dung de doi chieu so dong bi loai bo.
+
+        Tra ve:
+            Tu dien gom bon khoa: gia_tri_thieu, ban_ghi_trung, kieu_sai,
+            danh_muc_chuan_hoa.
+
+        Ngoai le:
+            ThieuCotError: khi thieu cot bat buoc.
+            LoiDuLieu: khi bang rong hoac cot bat buoc toan gia tri thieu.
+        """
+        self.lam_sach(truoc)  # chay lai de cac buoc dem so lieu
+
+        # Gom so lieu cua tung buoc vao mot tu dien
+        gop = {}
+        for buoc in self._cac_buoc:
+            gop.update(buoc.thong_ke)
+
+        # Lay du bon khoa theo dung thu tu; buoc nao khong dem thi lay 0
+        ket_qua = {}
+        for khoa in self.KHOA_THONG_KE:
+            ket_qua[khoa] = int(gop.get(khoa, 0))
+
+        # Kiem tra cheo: so dong mat di phai bang so dong trung
+        so_dong_bo = len(truoc) - len(sau)
+        if so_dong_bo != ket_qua["ban_ghi_trung"]:
+            self._log.warning(f"Bang sau it hon bang truoc {so_dong_bo} dong, khac so dong "
+                              f"trung {ket_qua['ban_ghi_trung']}")
+        return ket_qua
+
+    def __len__(self) -> int:
+        """So buoc lam sach."""
+        return len(self._cac_buoc)
+
+    def __repr__(self) -> str:
+        """Tra ve chuoi mo ta doi tuong."""
+        cac_ten = [buoc.ten for buoc in self._cac_buoc]
+        return f"BoLamSach(cac_buoc={cac_ten})"
+
+
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach bang da ghep theo khoi lam_sach cua cau hinh dang dung.
+
+    Tham so:
+        df: bang tra ve tu nap_du_lieu (khong bi sua).
+
+    Tra ve:
+        Bang moi da lam sach, chi gom cac cot trong lam_sach.cot_giu_lai.
+
+    Ngoai le:
+        ThieuCotError: khi bang thieu cot bat buoc.
+        LoiDuLieu: khi bang rong hoac cot bat buoc toan gia tri thieu.
+        CauHinhError: khi cau hinh thieu khoa hoac sai kieu.
+    """
+    bo_lam_sach = BoLamSach.tu_cau_hinh(CauHinh.mac_dinh())
+    return bo_lam_sach.lam_sach(df)
+
+
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+    """Dem so o va so dong da xu ly trong khau lam sach.
+
+    Tham so:
+        truoc: bang truoc khi lam sach.
+        sau: bang sau khi lam sach.
+
+    Tra ve:
+        Tu dien bon khoa gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
+
+    Ngoai le:
+        ThieuCotError: khi bang thieu cot bat buoc.
+        LoiDuLieu: khi bang rong hoac cot bat buoc toan gia tri thieu.
+        CauHinhError: khi cau hinh thieu khoa hoac sai kieu.
+    """
+    bo_lam_sach = BoLamSach.tu_cau_hinh(CauHinh.mac_dinh())
+    return bo_lam_sach.thong_ke(truoc, sau)
