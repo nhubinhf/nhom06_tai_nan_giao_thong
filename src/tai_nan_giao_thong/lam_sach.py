@@ -40,7 +40,7 @@ class BoLoaiTrung(BuocLamSach):
 
         Tham so:
             bang: bang ghep, moi dong mot nan nhan.
-            
+
         Tra ve:
             Danh sach collision_index can bo.
         """
@@ -50,7 +50,7 @@ class BoLoaiTrung(BuocLamSach):
 
         # Danh sach casualty_type cua tung vu
         danh_sach = bang.groupby("collision_index")[self._cot_xac_nhan].agg(noi_danh_sach)
-        danh_sach = danh_sach.reset_index()                  # Chuyen Series thanh DataFrame 
+        danh_sach = danh_sach.reset_index()                  # Chuyen Series thanh DataFrame
         danh_sach.columns = ["collision_index", "danh_sach"]  # Dat lai ten cac cot
         bang_vu = bang_vu.merge(danh_sach, on="collision_index")
 
@@ -71,7 +71,7 @@ class BoLoaiTrung(BuocLamSach):
 
         Tham so:
             bang: bang ghep (khong bi sua).
-            
+
         Tra ve:
             Bang moi da bo cac dong trung.
         """
@@ -121,7 +121,7 @@ class BangTraMa:
             truong = muc["truong"]
             ma = str(muc["ma"])
             khoa = (ten_bang, truong, ma)
-             
+
             if khoa not in ma_da_co:
                 dong = {"bang": ten_bang, "truong": truong, "ma": ma, "nhan": muc["nhan"]}
                 cac_dong_moi.append(dong)
@@ -139,8 +139,10 @@ class BangTraMa:
 
         Tham so:
             cau_hinh: cau hinh dang dung.
+
         Tra ve:
             Doi tuong BangTraMa.
+
         Ngoai le:
             CauHinhError: khi cau hinh thieu khoa.
             LoiDuLieu: khi khong doc duoc tep Excel.
@@ -161,8 +163,10 @@ class BangTraMa:
 
         Tham so:
             truong: ten truong, vd "road_type".
+
         Tra ve:
             Tu dien, vd {"1": "Roundabout", "2": "One way street", ...}.
+
         Ngoai le:
             LoiDuLieu: khi bang tra khong co truong nay.
         """
@@ -183,12 +187,15 @@ class BangTraMa:
     def __repr__(self) -> str:
         """Tra ve bieu dien chuoi cua doi tuong."""
         return f"BangTraMa(so_ma={len(self)})"
+
+
 class BoChuanHoaDanhMuc(BuocLamSach):
     """Sua ma sai, gan nhan chu cho cot ma va gom casualty_type thanh nhom nguoi.
 
     Tham so:
         bang_tra: doi tuong BangTraMa (quan he chua).
         quy_tac: khoi lam_sach cua cau hinh.
+
     Ngoai le:
         CauHinhError: khi khoi lam_sach thieu khoa bat buoc
     """
@@ -240,8 +247,10 @@ class BoChuanHoaDanhMuc(BuocLamSach):
 
         Tham so:
             bang: bang dang xu ly (them cot truc tiep).
+
         Tra ve:
             None.
+
         Ngoai le:
             LoiDuLieu: khi bang tra khong co truong can gan nhan
         """
@@ -257,6 +266,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
 
         Tham so:
             bang: bang dang xu ly (them cot truc tiep).
+
         Tra ve:
             None.
         """
@@ -281,8 +291,10 @@ class BoChuanHoaDanhMuc(BuocLamSach):
 
         Tham so:
             bang: bang sau buoc loai trung (khong bi sua).
+
         Tra ve:
             Bang moi co them cot loai_duong, loai_nut_giao, nhom_nguoi.
+
         Ngoai le:
             LoiDuLieu: khi bang tra khong co truong can gan nhan.
         """
@@ -304,6 +316,7 @@ def kiem_tra_cot_can(bang: pd.DataFrame, cot_can: list[str], ten_buoc: str) -> N
         bang: bang dau vao cua buoc.
         cot_can: cac cot buoc do se doc.
         ten_buoc: ten buoc, dung trong thong bao loi.
+
     Ngoai le:
         ThieuCotError: khi thieu it nhat mot cot.
     """
@@ -343,6 +356,7 @@ class BoXuLyGiaTriThieu(BuocLamSach):
 
         Tham so:
             bang: bang dang xu ly (bi sua truc tiep).
+
         Tra ve:
             None.
         """
@@ -373,6 +387,7 @@ class BoXuLyGiaTriThieu(BuocLamSach):
 
         Tham so:
             bang: bang da doi ma thieu.
+
         Tra ve:
             Tong so o thieu.
         """
@@ -388,8 +403,10 @@ class BoXuLyGiaTriThieu(BuocLamSach):
 
         Tham so:
             bang: bang sau buoc chuan hoa danh muc (khong bi sua).
+
         Tra ve:
             Bang moi co so dong bang bang dau vao.
+
         Ngoai le:
             ThieuCotError: khi thieu cot can xu ly.
         """
@@ -420,6 +437,7 @@ class BoChuyenKieuThoiGian(BuocLamSach):
 
     Tham so:
         quy_tac: khoi lam_sach cua cau hinh.
+
     Ngoai le:
         CauHinhError: khi thong_ke.kieu_sai co cot ngoai date, time.
     """
@@ -447,6 +465,7 @@ class BoChuyenKieuThoiGian(BuocLamSach):
 
         Tham so:
             bang: bang dang xu ly (them cot truc tiep).
+
         Tra ve:
             Tong so o date/time sai theo cac cot trong cau hinh thong ke.
         """
@@ -536,8 +555,10 @@ class BoChuyenKieuThoiGian(BuocLamSach):
 
         Tham so:
             bang: bang sau buoc xu ly gia tri thieu (khong bi sua).
+
         Tra ve:
             Bang moi co them cot ngay, thu, gio, o_gio_tuan.
+
         Ngoai le:
             ThieuCotError: khi thieu cot can xu ly.
             LoiDuLieu: khi khong doi duoc kieu cot.
@@ -561,3 +582,87 @@ class BoChuyenKieuThoiGian(BuocLamSach):
         )
         return ket_qua
 
+
+class BoLamSach:
+    """Kiem tra du lieu dau vao, lan luot thuc hien cac buoc lam sach va giu lai cac cot can thiet.
+
+    Tham so:
+        cac_buoc: danh sach cac buoc lam sach, duoc thuc hien theo thu tu.
+        cot_bat_buoc: danh sach cac cot bat buoc phai co trong bang dau vao.
+        cot_giu_lai: danh sach cac cot duoc giu lai trong bang ket qua.
+    """
+    # bon khoa cua thong_ke_lam_sach
+    KHOA_THONG_KE = ("gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa")
+
+    def __init__(self, cac_buoc: list[BuocLamSach], cot_bat_buoc: list[str],
+                 cot_giu_lai: list[str]) -> None:
+        self._cac_buoc = list(cac_buoc)
+        self._cot_bat_buoc = list(cot_bat_buoc)
+        self._cot_giu_lai = list(cot_giu_lai)
+        self._log = logging.getLogger(f"{__name__}.{type(self).__name__}")
+
+    @classmethod
+    def tu_cau_hinh(cls, cau_hinh: CauHinh) -> "BoLamSach":
+        """Khoi tao bo lam sach gom bon buoc dua tren khoi lam_sach trong cau hinh.
+
+        Tham so:
+            cau_hinh: doi tuong cau hinh dang duoc su dung.
+
+        Tra ve:
+            Doi tuong BoLamSach.
+
+        Ngoai le:
+            CauHinhError: khi cau hinh thieu khoa hoac khoa sai kieu.
+            LoiDuLieu: khi khong doc duoc bang tra ma.
+        """
+        quy_tac = cau_hinh.lay("lam_sach")
+        loai_trung = cau_hinh.lay("lam_sach.loai_trung")
+        cot_bat_buoc = cau_hinh.lay("lam_sach.cot_bat_buoc")
+        cot_giu_lai = cau_hinh.lay("lam_sach.cot_giu_lai")
+
+        # kiem tra kieu truoc khi dung
+        if not isinstance(quy_tac, dict) or not isinstance(loai_trung, dict):
+            raise CauHinhError("Khoi lam_sach va lam_sach.loai_trung phai la tu dien")
+        if not isinstance(cot_bat_buoc, list) or not isinstance(cot_giu_lai, list):
+            raise CauHinhError("lam_sach.cot_bat_buoc va lam_sach.cot_giu_lai phai la danh sach")
+
+        bang_tra = BangTraMa.tu_cau_hinh(cau_hinh)
+        cac_buoc = [
+            BoLoaiTrung(loai_trung),
+            BoChuanHoaDanhMuc(bang_tra, quy_tac),
+            BoXuLyGiaTriThieu(quy_tac),
+            BoChuyenKieuThoiGian(quy_tac),
+        ]
+        return cls(cac_buoc, cot_bat_buoc, cot_giu_lai)
+
+    def kiem_tra_dau_vao(self, bang: pd.DataFrame) -> None:
+        """Kiem tra bang du cot bat buoc, khong rong va cot bat buoc khong toan gia tri thieu.
+
+        Thu tu kiem tra: thieu cot -> bang rong -> cot toan gia tri thieu.
+
+        Tham so:
+            bang: bang du lieu dau vao can kiem tra.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            ThieuCotError: khi bang du lieu thieu cot bat buoc.
+            LoiDuLieu: khi bang rong hoac co cot bat buoc toan gia tri thieu.
+        """
+        # 1. Thieu cot: gom du cac cot thieu roi bao mot lan
+        cot_thieu = []
+        for cot in self._cot_bat_buoc:
+            if cot not in bang.columns:
+                cot_thieu.append(cot)
+        if cot_thieu:
+            raise ThieuCotError("bang dau vao lam_sach", cot_thieu)
+        # 2. Bang rong
+        if bang.empty:
+            raise LoiDuLieu("Bang dau vao lam_sach khong co dong nao (bang rong)")
+        # 3. Cot toan gia tri thieu
+        for cot in self._cot_bat_buoc:
+            gia_tri = bang[cot].astype("string").str.strip()
+            mat_na_thieu = gia_tri.isna() | (gia_tri == "")
+            if mat_na_thieu.all():
+                raise LoiDuLieu(f"Bang dau vao lam_sach: cot {cot} toan gia tri thieu")
