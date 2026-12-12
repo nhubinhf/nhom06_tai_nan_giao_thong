@@ -489,7 +489,7 @@ class BoChuyenKieuThoiGian(BuocLamSach):
         self._log.info(f"Kieu sai: date {so_o_sai['date']} o, time {so_o_sai['time']} o")
 
         bang["ngay"] = ngay
-        bang["thu"] = ngay.dt.dayofweek.astype("Int8")  # 0 = thu Hai ... 6 = Chu nhat
+        bang["thu"] = ngay.dt.day_of_week.astype("Int8")  # 0 = thu Hai ... 6 = Chu nhat
         bang["gio"] = thoi_diem.dt.hour.astype("Int8")  # 0 ... 23
         bang["o_gio_tuan"] = (
             bang["thu"].astype("Int16") * 24 + bang["gio"].astype("Int16")
@@ -716,7 +716,7 @@ class BoLamSach:
         # Gom so lieu cua tung buoc vao mot tu dien
         gop = {}
         for buoc in self._cac_buoc:
-            gop.update(buoc.thong_ke)
+            gop.update(buoc.thong_ke())
 
         # Lay du bon khoa theo dung thu tu; buoc nao khong dem thi lay 0
         ket_qua = {}
