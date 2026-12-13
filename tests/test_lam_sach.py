@@ -21,7 +21,7 @@ from tai_nan_giao_thong.lam_sach import (
     BoXuLyGiaTriThieu,
     BoChuyenKieuThoiGian,
 )
-from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError, CauHinhError
+from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
