@@ -162,7 +162,39 @@ def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
 
     assert "MAU0006" in cac_ma_vu_con_lai
     assert "MAU0007" in cac_ma_vu_con_lai
+# ===================================================
+# TEST BANG TRA MA
+# ===================================================
 
+def test_bang_tra_ma_tra_nhan() -> None:
+    """Kiem tra nhan loai duong va cac ma 23, 33 trong bang tra mau."""
+    bang_tra = BangTraMa.tu_cau_hinh(CauHinh.mac_dinh())
+    nhan_duong = bang_tra.tu_dien_nhan("road_type")
+    nhan_nguoi = bang_tra.tu_dien_nhan("casualty_type")
+
+    assert nhan_duong["1"] == "Roundabout"
+    assert "Personal Powered Transporter" not in nhan_nguoi["23"]
+    assert nhan_nguoi["33"] == "Personal Powered Transporter rider"
+    assert len(bang_tra) > 0
+# ===================================================
+# TEST CHUAN HOA DANH MUC
+# ===================================================
+
+def test_bo_chuan_hoa_danh_muc_ma_la() -> None:
+    """Kiem tra sua ma nut giao va xep ma nguoi la vao nhom chua phan loai."""
+    quy_tac = quy_tac_lam_sach()
+    bang_tra = BangTraMa.tu_cau_hinh(CauHinh.mac_dinh())
+    buoc = BoChuanHoaDanhMuc(bang_tra, quy_tac)
+
+    bang = doc_bang_mau()
+    # Thu ma la tren dong dau cua bang vua doc.
+    bang.loc[0, "casualty_type"] = "777"
+    ket_qua = buoc.ap_dung(bang)
+
+    assert ket_qua.loc[0, "nhom_nguoi"] == quy_tac["nhom_chua_phan_loai"]
+    assert ket_qua.loc[1, "nhom_nguoi"] == "Nguoi di bo"
+    assert ket_qua.loc[2, "junction_detail"] == "99"  # Vu MAU0003
+    assert buoc.thong_ke() == {"danh_muc_chuan_hoa": 1}
 
 # ===================================================
 # TEST BO XU LY GIA TRI THIEU
