@@ -14,11 +14,14 @@ from tai_nan_giao_thong import lam_sach, nap_du_lieu, thong_ke_lam_sach
 from tai_nan_giao_thong.cau_hinh import CauHinh
 from tai_nan_giao_thong.lam_sach import (
     noi_danh_sach,
+    BangTraMa,
+    BoChuanHoaDanhMuc,
+    BoLamSach,
     BoLoaiTrung,
     BoXuLyGiaTriThieu,
     BoChuyenKieuThoiGian,
 )
-from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError
+from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError, CauHinhError
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -259,3 +262,30 @@ def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
 
     # Khau 4 khong duoc xoa dong.
     assert len(ket_qua) == len(bang)
+
+# ===================================================
+# TEST BO LAM SACH VA HAM LAM SACH TONG THE
+# ===================================================
+
+def test_bo_lam_sach_du_bon_khau() -> None:
+    bo = BoLamSach.tu_cau_hinh(CauHinh.mac_dinh())
+    assert len(bo) == 4
+    assert repr(bo) == ("BoLamSach(cac_buoc=['loai_trung', 'chuan_hoa_danh_muc', "
+                        "'gia_tri_thieu', 'kieu_va_thoi_gian'])")
+
+
+def test_lam_sach_khong_sua_dau_vao() -> None:
+    bang = doc_bang_mau()
+    ban_sao = bang.copy()
+    lam_sach(bang)
+    assert bang.equals(ban_sao)
+
+
+def test_lam_sach_chay_du_lieu_mau() -> None:
+    bang = nap_du_lieu(THU_MUC_MAU)
+    sach = lam_sach(bang)
+    assert list(sach.columns) == quy_tac_lam_sach()["cot_giu_lai"]
+    assert len(sach) <= len(bang)
+    assert sach["o_gio_tuan"].min() >= 0
+    assert sach["o_gio_tuan"].max() <= 167
+
