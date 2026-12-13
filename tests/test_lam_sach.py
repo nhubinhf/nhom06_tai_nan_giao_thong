@@ -15,6 +15,8 @@ from tai_nan_giao_thong.cau_hinh import CauHinh
 from tai_nan_giao_thong.lam_sach import (
     noi_danh_sach,
     BoLoaiTrung,
+    BoXuLyGiaTriThieu,
+    BoChuyenKieuThoiGian,
 )
 from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError
 
@@ -127,11 +129,13 @@ def test_bo_loai_trung_giu_ma_nho_hon() -> None:
 
     assert "MAU0001" in cac_ma_vu_con_lai
     assert "MAU0002" not in cac_ma_vu_con_lai
-    
+
+
 def test_bo_loai_trung_bo_qua_vu_thieu_toa_do() -> None:
     """Kiem tra khong loai cac vu thieu toa do khi doi chieu trung.
-    
-    Do khi ca 2 vu thieu toa do giong het nhau thi khong the khang dinh 2 vu do trung nhau.
+
+    Do khi ca 2 vu thieu toa do giong het nhau thi khong the
+    khang dinh 2 vu do trung nhau.
     """
     bang = doc_bang_mau()
     vu_4 = bang[bang["collision_index"] == "MAU0004"]
@@ -144,13 +148,11 @@ def test_bo_loai_trung_bo_qua_vu_thieu_toa_do() -> None:
     ket_qua = buoc.ap_dung(bang_thu)
 
     assert len(ket_qua) == 4
-    assert buoc.thong_ke() == {"ban_ghi_trung": 0}    
+    assert buoc.thong_ke() == {"ban_ghi_trung": 0}
+
 
 def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
-    """Kiem tra khong loai nham hai vu co danh sach casualty_type khac nhau.
-    
-    Do neu danh sach casualty_type khac nhau thi van c
-    """
+    """Kiem tra khong loai nham hai vu co danh sach casualty_type khac nhau."""
     buoc = BoLoaiTrung(quy_tac_lam_sach()["loai_trung"])
 
     bang = doc_bang_mau()
@@ -161,3 +163,67 @@ def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
     assert "MAU0006" in cac_ma_vu_con_lai
     assert "MAU0007" in cac_ma_vu_con_lai
 
+
+# ===================================================
+# TEST BO XU LY GIA TRI THIEU
+# ===================================================
+
+def test_bo_xu_ly_gia_tri_thieu_dem_o() -> None:
+    """Kiem tra BoXuLyGiaTriThieu dem dung so o thieu va khong bo dong."""
+    buoc = BoXuLyGiaTriThieu(quy_tac_lam_sach())
+
+    bang = doc_bang_mau()
+
+    # Hai cot nhan duoc tao boi khau 2.
+    # Gan gia tri de kiem tra rieng khau 3.
+    bang["loai_duong"] = "x"
+    bang["loai_nut_giao"] = "x"
+
+    ket_qua = buoc.ap_dung(bang)
+
+    # Tong: 1 + 2 + 8 = 11 o thieu.
+    assert buoc.thong_ke() == {"gia_tri_thieu": 11}
+
+    # Khau xu ly gia tri thieu chi doi ma thanh NA,
+    # khong duoc xoa bat ky dong nao.
+    assert len(ket_qua) == len(bang)
+
+    # Dam bao bang dau vao khong bi thay doi.
+    assert bang["road_type"].equals(
+        doc_bang_mau()["road_type"]
+    )
+
+
+# ===================================================
+# TEST BO CHUYEN KIEU THOI GIAN
+# ===================================================
+
+def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
+    """Kiem tra chuyen kieu ngay gio va tao cac cot thoi gian trong tuan."""
+    buoc = BoChuyenKieuThoiGian(quy_tac_lam_sach())
+
+    bang = doc_bang_mau()
+    ket_qua = buoc.ap_dung(bang)
+
+    # Dong dau tien: 01/01/2024, thu Hai, luc 08:30.
+    dong_dau = ket_qua.iloc[0]
+
+    assert dong_dau["thu"] == 0
+    assert dong_dau["gio"] == 8
+    assert dong_dau["o_gio_tuan"] == 8
+
+    # Kiem tra ngay duoc chuyen sang kieu datetime.
+    assert pd.api.types.is_datetime64_any_dtype(ket_qua["ngay"])
+
+    # Kiem tra kieu cua cac cot thoi gian.
+    assert str(ket_qua["thu"].dtype) == "Int8"
+    assert str(ket_qua["gio"].dtype) == "Int8"
+    assert str(ket_qua["o_gio_tuan"].dtype) == "Int16"
+
+    # Du lieu mau co:
+    #   2 o date sai (31/02 cua MAU0004).
+    #   1 o time sai (25:99 cua MAU0005).
+    assert buoc.thong_ke() == {"kieu_sai": 3}
+
+    # Khau 4 khong duoc xoa dong.
+    assert len(ket_qua) == len(bang)
