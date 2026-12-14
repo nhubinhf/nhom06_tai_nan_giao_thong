@@ -6,7 +6,9 @@ NguonDuLieu cho moi loai nguon du lieu.
 
 import logging
 from abc import ABC, abstractmethod
+from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 
 
@@ -152,4 +154,84 @@ class BuocLamSach(ABC):
     
     def __repr__(self):
         return f"{type(self).__name__} (ten = {self._ten!r})"
+
+# =====================================================================
+# LOP TRUU TUONG BIEU DO (lop cha cua moi bieu do)
+# =====================================================================
+class BieuDo(ABC):
+    """Khuon chung cho moi bieu do: tao hinh, goi ve, luu png, dong hinh.
+
+    Lop con ke thua va cai dat phuong thuc ve() de xac dinh cach
+    the hien du lieu. Quy trinh tao hinh, luu tep va dong hinh
+    duoc xu ly thong nhat tai lop co so.
+
+    Tham so:
+        ten_tep: ten tep png.
+        dpi: do phan giai khi luu (de bai: tu 150 tro len).
+        kich_thuoc: [rong, cao] cua hinh, don vi inch.
+    """
+    
+    # Ma bang ket qua duoc su dung boi tung loai bieu do.
+    BANG_CAN = ""
+
+    def __init__(self, ten_tep: str, dpi: int, kich_thuoc: list[float]) -> None:
+
+        if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 150:
+            raise LoiDuLieu("DPI phai la so nguyen tu 150 tro len")
+
+        self._ten_tep = ten_tep
+        self._dpi = dpi
+        self._kich_thuoc = (kich_thuoc[0], kich_thuoc[1])
+        self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
+
+    @property
+    def ten_tep(self) -> str:
+        """Ten tep png cua bieu do."""
+        return self._ten_tep
+
+    @abstractmethod
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve bieu do len mot o ve (Axes) duoc cho.
+
+        Tham so:
+            ax: vung ve, do phuong thuc luu tao ra.
+            du_lieu: bang DataFrame chua du lieu can de ve.
             
+        Tra ve:
+            None.
+        """
+
+    def luu(self, du_lieu: pd.DataFrame, thu_muc_ra: str | Path) -> Path:
+        """Tao va luu bieu do thanh tep PNG.
+
+        Tham so:
+            du_lieu: bang ket qua dung de ve.
+            thu_muc_ra: thu muc luu tep PNG.
+            
+        Tra ve:
+            Duong dan tep PNG vua luu.
+            
+        Ngoai le:
+            LoiDuLieu: khi bang du lieu rong.
+        """
+        if du_lieu.empty:
+            raise LoiDuLieu(f"Khong ve duoc {self._ten_tep}: bang du lieu rong")
+
+        fig, ax = plt.subplots(figsize=self._kich_thuoc)
+        try:
+            self.ve(ax, du_lieu)
+            fig.tight_layout()
+
+            thu_muc = Path(thu_muc_ra)
+            thu_muc.mkdir(parents=True, exist_ok=True)
+            tep = thu_muc / self._ten_tep
+            fig.savefig(tep, dpi=self._dpi)
+
+        finally:
+            plt.close(fig)
+            
+        self._log.info(f"Luu bieu do {tep.name} ({self._dpi} dpi)")
+        return tep
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(ten_tep={self._ten_tep!r})"
