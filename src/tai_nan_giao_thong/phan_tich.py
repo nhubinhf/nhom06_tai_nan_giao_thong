@@ -148,3 +148,74 @@ class MaTranGioTuan:
             "gio": gio_lon,
             "so_thuong_vong": so_lon
         }
+    class BoSoSanhYeuTo:
+    """So sanh ty le thuong vong trong gio cao diem giua cac nhom cua tung yeu to.
+
+    Tham so:
+        quy_tac: khoi phan_tich doc tu cau hinh.
+
+    Tra ve:
+        Doi tuong dung de lap bang ty le (b2) va bang xep hang (b3).
+
+    Ngoai le:
+        CauHinhError: khi thieu quy tac hoac cau hinh khong hop le.
+    """
+
+    def __init__(self, quy_tac: dict) -> None:
+        """Lay quy tac chung cho b2 va b3.
+
+        Tham so:
+            quy_tac: khoi phan_tich cua cau hinh.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            CauHinhError: khi thieu khoa hoac quy tac khong dung kieu.
+        """
+        if not isinstance(quy_tac, dict):
+            raise CauHinhError("Khoi phan_tich phai la tu dien")
+        try:
+            self._yeu_to = quy_tac["yeu_to"]
+            self._nguong = quy_tac["so_quan_sat_toi_thieu"]
+            self._khung = quy_tac["gio_cao_diem"]
+            self._so_le = quy_tac["so_le"]
+        except KeyError as loi:
+            raise CauHinhError(f"Thieu khoa phan_tich.{loi.args[0]}") from loi
+
+        if not isinstance(self._yeu_to, dict) or not self._yeu_to:
+            raise CauHinhError("phan_tich.yeu_to phai la tu dien khong rong")
+        if type(self._nguong) is not int or self._nguong < 1:
+            raise CauHinhError("phan_tich.so_quan_sat_toi_thieu phai la so nguyen duong")
+        if type(self._so_le) is not int or self._so_le < 0:
+            raise CauHinhError("phan_tich.so_le phai la so nguyen khong am")
+        if not isinstance(self._khung, dict):
+            raise CauHinhError("phan_tich.gio_cao_diem phai la tu dien")
+        for khoa in ("thu", "gio"):
+            if not isinstance(self._khung.get(khoa), list) or not self._khung[khoa]:
+                raise CauHinhError(f"Can danh sach khong rong tai phan_tich.gio_cao_diem.{khoa}")
+
+        for ten, muc in self._yeu_to.items():
+            if not isinstance(muc, dict):
+                raise CauHinhError(f"phan_tich.yeu_to.{ten} phai la tu dien")
+            if not isinstance(muc.get("cot"), str) or not muc["cot"].strip():
+                raise CauHinhError(f"Thieu ten cot tai phan_tich.yeu_to.{ten}.cot")
+            if not isinstance(muc.get("loai_khoi_xep_hang"), list):
+                raise CauHinhError(f"Can danh sach tai phan_tich.yeu_to.{ten}.loai_khoi_xep_hang")
+
+        self._log = logging.getLogger(f"{__name__}.{type(self).__name__}")
+
+    @property
+    def cac_cot(self) -> list[str]:
+        """Lay ten cac cot can dung trong bang sach.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Danh sach ten cot theo thu tu cac yeu to trong cau hinh.
+
+        Ngoai le:
+            Khong co.
+        """
+        return [muc["cot"] for muc in self._yeu_to.values()]
