@@ -148,7 +148,7 @@ class MaTranGioTuan:
             "gio": gio_lon,
             "so_thuong_vong": so_lon
         }
-    class BoSoSanhYeuTo:
+class BoSoSanhYeuTo:
     """So sanh ty le thuong vong trong gio cao diem giua cac nhom cua tung yeu to.
 
     Tham so:
