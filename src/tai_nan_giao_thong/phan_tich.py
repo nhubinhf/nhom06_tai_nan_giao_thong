@@ -219,7 +219,7 @@ class BoSoSanhYeuTo:
             Khong co.
         """
         return [muc["cot"] for muc in self._yeu_to.values()]
-   def tinh_mot_yeu_to(self, bang: pd.DataFrame, ten: str) -> pd.DataFrame:
+    def tinh_mot_yeu_to(self, bang: pd.DataFrame, ten: str) -> pd.DataFrame:
         """Dem thuong vong va tinh ty le cao diem theo nhom cua mot yeu to.
 
         Tham so:
@@ -269,3 +269,27 @@ class BoSoSanhYeuTo:
         )
         ket_qua = ket_qua.sort_values("ty_le_cao_diem", ascending=False, kind="stable")
         return ket_qua.reset_index(drop=True)
+    def so_sanh(self, bang: pd.DataFrame) -> pd.DataFrame:
+        """Ghep ket qua cua cac yeu to thanh bang b2.
+
+        Tham so:
+            bang: bang sach co cot thu, gio va cac cot yeu to.
+
+        Tra ve:
+            Bang b2, moi dong la mot nhom cua mot yeu to theo thu tu cau hinh.
+
+        Ngoai le:
+            ThieuCotError: khi thieu cot yeu to, thu hoac gio.
+            LoiDuLieu: khi bang rong hoac mot yeu to khong co dong hop le.
+        """
+        kiem_tra_cot(bang, self.cac_cot + ["thu", "gio"], "bang sach (BoSoSanhYeuTo)")
+        if bang.empty:
+            raise LoiDuLieu("Bang sach rong, khong the so sanh cac yeu to")
+
+        cac_bang = []
+        for ten in self._yeu_to:
+            cac_bang.append(self.tinh_mot_yeu_to(bang, ten))
+        b2 = pd.concat(cac_bang, ignore_index=True)
+        self._log.info(f"So sanh yeu to: {len(b2)} nhom cua {len(self._yeu_to)} yeu to")
+        return b2
+
