@@ -292,4 +292,45 @@ class BoSoSanhYeuTo:
         b2 = pd.concat(cac_bang, ignore_index=True)
         self._log.info(f"So sanh yeu to: {len(b2)} nhom cua {len(self._yeu_to)} yeu to")
         return b2
+            Tra ve:
+            Bang b3 gom hang, yeu to, hai nhom cuc tri, ty le va chenh lech
+            tinh bang diem phan tram. Neu chenh lech bang nhau, giu thu tu cau hinh.
+
+        Ngoai le:
+            ThieuCotError: khi b2 thieu cot can dung de xep hang.
+            LoiDuLieu: khi mot yeu to co it hon hai nhom du dieu kien.
+        """
+        cot_can = ["yeu_to", "nhom", "ty_le_cao_diem", "trong_xep_hang"]
+        kiem_tra_cot(b2, cot_can, "bang b2")
+
+        cac_dong = []
+        for ten in self._yeu_to:
+            mat_na = (b2["yeu_to"] == ten) & b2["trong_xep_hang"]
+            nhom_xet = b2.loc[mat_na].dropna(subset=["nhom", "ty_le_cao_diem"])
+            if nhom_xet["nhom"].nunique() < 2:
+                raise LoiDuLieu(
+                    f"Yeu to {ten} co it hon 2 nhom du dieu kien xep hang "
+                    f"(nguong {self._nguong} thuong vong va khong thuoc danh sach loai)"
+                )
+
+            # Sap lai de ket qua khong phu thuoc thu tu dong trong b2.
+            nhom_xet = nhom_xet.sort_values(["ty_le_cao_diem", "nhom"], ascending=[False, True])
+            cao = nhom_xet.iloc[0]
+            thap = nhom_xet.iloc[-1]
+            cac_dong.append({
+                "yeu_to": ten,
+                "nhom_cao_nhat": cao["nhom"],
+                "ty_le_cao_nhat": cao["ty_le_cao_diem"],
+                "nhom_thap_nhat": thap["nhom"],
+                "ty_le_thap_nhat": thap["ty_le_cao_diem"],
+                "chenh_lech": cao["ty_le_cao_diem"] - thap["ty_le_cao_diem"],
+            })
+
+        # Chi lam tron sau khi tinh hieu va xep hang bang ty le goc.
+        b3 = pd.DataFrame(cac_dong)
+        b3 = b3.sort_values("chenh_lech", ascending=False, kind="stable", ignore_index=True)
+        b3.insert(0, "hang", range(1, len(b3) + 1))
+        self._log.info(f"Xep hang yeu to: {b3['yeu_to'].tolist()}")
+        return b3.round(self._so_le)
+
 
