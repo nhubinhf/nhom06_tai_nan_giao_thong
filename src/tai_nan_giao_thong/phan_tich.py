@@ -219,3 +219,53 @@ class BoSoSanhYeuTo:
             Khong co.
         """
         return [muc["cot"] for muc in self._yeu_to.values()]
+   def tinh_mot_yeu_to(self, bang: pd.DataFrame, ten: str) -> pd.DataFrame:
+        """Dem thuong vong va tinh ty le cao diem theo nhom cua mot yeu to.
+
+        Tham so:
+            bang: bang sach, moi dong la mot nan nhan. Khong sua bang goc.
+            ten: ten yeu to trong phan_tich.yeu_to.
+
+        Tra ve:
+            Bang gom yeu_to, nhom, so_thuong_vong, ty_le_cao_diem va trong_xep_hang.
+            Ty le tinh theo phan tram, chua lam tron de tinh chenh lech.
+
+        Ngoai le:
+            CauHinhError: khi ten yeu to khong co trong cau hinh.
+            ThieuCotError: khi thieu cot nhom, thu hoac gio.
+            LoiDuLieu: khi khong co dong nao du nhom, thu va gio.
+        """
+        if ten not in self._yeu_to:
+            raise CauHinhError(f"Khong co yeu to phan_tich.yeu_to.{ten}")
+
+        cot = self._yeu_to[ten]["cot"]
+        loai_khoi = self._yeu_to[ten]["loai_khoi_xep_hang"]
+        kiem_tra_cot(bang, [cot, "thu", "gio"], f"bang sach ({ten})")
+
+        # Dong thieu thu hoac gio khong the coi la ngoai gio cao diem.
+        du_gio = bang["thu"].notna() & bang["gio"].notna()
+        co_nhom = bang[cot].notna() & (bang[cot] != "")
+        tam = bang.loc[du_gio & co_nhom, [cot, "thu", "gio"]].copy()
+        if tam.empty:
+            raise LoiDuLieu(f"Yeu to {ten}: khong co dong nao du {cot}, thu va gio")
+
+        tam["la_cao_diem"] = danh_dau_cao_diem(tam, self._khung).astype(bool)
+        nhom = tam.groupby(cot, observed=True)["la_cao_diem"]
+        ket_qua = pd.DataFrame({
+            "so_thuong_vong": nhom.size(),
+            "ty_le_cao_diem": nhom.mean() * 100,
+        })
+        ket_qua = ket_qua.rename_axis("nhom").reset_index()
+        ket_qua.insert(0, "yeu_to", ten)
+
+        # Van giu nhom nho va nhom bi loai trong b2 de ve bieu do.
+        du_dong = ket_qua["so_thuong_vong"] >= self._nguong
+        bi_loai = ket_qua["nhom"].isin(loai_khoi)
+        ket_qua["trong_xep_hang"] = du_dong & ~bi_loai
+
+        self._log.info(
+            f"{ten}: {len(bang)} dong vao, bo {len(bang) - len(tam)} dong thieu nhom/thu/gio, "
+            f"{len(ket_qua)} nhom, {ket_qua['trong_xep_hang'].sum()} nhom du dieu kien"
+        )
+        ket_qua = ket_qua.sort_values("ty_le_cao_diem", ascending=False, kind="stable")
+        return ket_qua.reset_index(drop=True)
