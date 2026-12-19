@@ -292,6 +292,12 @@ class BoSoSanhYeuTo:
         b2 = pd.concat(cac_bang, ignore_index=True)
         self._log.info(f"So sanh yeu to: {len(b2)} nhom cua {len(self._yeu_to)} yeu to")
         return b2
+    def xep_hang(self, b2: pd.DataFrame) -> pd.DataFrame:
+        """Xep cac yeu to theo chenh lech ty le cao diem giam dan.
+
+        Tham so:
+            b2: bang tra ve tu so_sanh(), khong bat buoc sap xep truoc.
+
             Tra ve:
             Bang b3 gom hang, yeu to, hai nhom cuc tri, ty le va chenh lech
             tinh bang diem phan tram. Neu chenh lech bang nhau, giu thu tu cau hinh.
