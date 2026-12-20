@@ -1,8 +1,56 @@
 import pandas as pd
 from pathlib import Path
 import matplotlib.pyplot as plt
+
+from tai_nan_giao_thong.phan_tich import TEN_THU
 from .lop_co_so import BieuDo
 
+# =====================================================================
+# H1 - BIEU DO NHIET THU x GIO
+# =====================================================================
+class BieuDoNhietGioTuan(BieuDo):
+    """Bieu do nhiet 7 x 24: mau cang dam, o (thu, gio) cang nhieu thuong vong.
+
+    Tham so: giong BieuDo (ten_tep, dpi, kich_thuoc).
+    """
+
+    BANG_CAN = "b1"
+
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve bang b1 thanh bieu do nhiet, kem thanh mau lam chu giai.
+
+        Tham so:
+            ax: o ve.
+            du_lieu: bang b1 (dong = thu, cot = gio).
+        Tra ve:
+            None.
+        """
+        # imshow: bang so hai chieu, moi o mot o mau (Bai 17, bang tra loai bieu do).
+        # vmin=0: thang mau bat dau tu 0, giong nguyen tac "cot bat dau tu 0"
+        anh = ax.imshow(
+            du_lieu.values,
+            aspect="auto",
+            cmap="YlOrRd",
+            vmin=0
+        )
+
+        # Thanh mau la chu giai cua bieu do nhiet (colorbar: ngoai Bai 17)
+        thanh_mau = ax.figure.colorbar(anh, ax=ax)
+        thanh_mau.set_label("So thuong vong (nguoi)")
+
+        # set_xticks: chon vach chia; labels= dat chu cho tung vach
+        ax.set_xticks(
+            range(len(du_lieu.columns)),
+            labels=du_lieu.columns
+        )
+        ax.set_yticks(
+            range(len(du_lieu.index)),
+            labels=TEN_THU[:len(du_lieu.index)]
+        )
+
+        ax.set_xlabel("Gio trong ngay (0-23)")
+        ax.set_ylabel("Thu trong tuan")
+        ax.set_title("H1. So thuong vong theo thu va gio, GB 2023-2025")
 
 # =====================================================================
 # H2, H3, H4 - BIEU DO COT NGANG CHO TUNG YEU TO
