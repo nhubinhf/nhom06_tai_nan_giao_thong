@@ -25,7 +25,6 @@ class BieuDoNhietGioTuan(BieuDo):
         Tra ve:
             None.
         """
-        # imshow: bang so hai chieu, moi o mot o mau (Bai 17, bang tra loai bieu do).
         # vmin=0: thang mau bat dau tu 0, giong nguyen tac "cot bat dau tu 0"
         anh = ax.imshow(
             du_lieu.values,
@@ -34,11 +33,10 @@ class BieuDoNhietGioTuan(BieuDo):
             vmin=0
         )
 
-        # Thanh mau la chu giai cua bieu do nhiet (colorbar: ngoai Bai 17)
+        # Thanh mau la chu giai cua bieu do nhiet
         thanh_mau = ax.figure.colorbar(anh, ax=ax)
         thanh_mau.set_label("So thuong vong (nguoi)")
 
-        # set_xticks: chon vach chia; labels= dat chu cho tung vach
         ax.set_xticks(
             range(len(du_lieu.columns)),
             labels=du_lieu.columns
