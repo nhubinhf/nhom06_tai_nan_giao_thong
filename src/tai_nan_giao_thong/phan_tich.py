@@ -489,3 +489,34 @@ class BoPhanTich:
         return f"BoPhanTich(yeu_to={self._so_sanh.cac_cot})"
 
 
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu theo cac cot duoc chi dinh.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+        theo: danh sach ten cot dung de nhom.
+    Tra ve:
+        Bang moi, moi dong la mot nhom, kem so_thuong_vong va ty_le_cao_diem.
+    Ngoai le:
+        ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
+        LoiDuLieu: khi df rong.
+    """
+    bo_phan_tich = BoPhanTich.tu_cau_hinh(CauHinh.mac_dinh())
+    return bo_phan_tich.tong_hop(df, theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi cau hoi phan tich bang cac con so chinh.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+    Tra ve:
+        Tu dien tu 3 khoa tro len, moi khoa la mot con so hoac chuoi tra loi.
+    Ngoai le:
+        ThieuCotError: khi df thieu cot can dung.
+        LoiDuLieu: khi df rong hoac cot thu / gio toan gia tri thieu.
+    """
+    bo_phan_tich = BoPhanTich.tu_cau_hinh(CauHinh.mac_dinh())
+    return bo_phan_tich.tra_loi_cau_hoi(df)
+
+
