@@ -1,6 +1,34 @@
+import json
+import logging
+import platform
+from pathlib import Path
+
 import pandas as pd
 
-from .lop_co_so import ThieuCotError
+from .cau_hinh import CauHinh
+from .lop_co_so import CauHinhError, LoiDuLieu, ThieuCotError
+
+TEN_THU = ["Thu Hai", "Thu Ba", "Thu Tu", "Thu Nam", "Thu Sau", "Thu Bay", "Chu nhat"]
+
+
+def kiem_tra_cot(bang: pd.DataFrame, cot_can: list[str], ten_bang: str) -> None:
+    """Bao loi neu bang thieu mot trong cac cot can.
+
+    Tham so:
+        bang: bang can kiem tra.
+        cot_can: danh sach ten cot phai co.
+        ten_bang: ten bang, dung trong thong bao loi.
+    Tra ve:
+        None.
+    Ngoai le:
+        ThieuCotError: khi thieu it nhat mot cot.
+    """
+    cot_thieu = []
+    for cot in cot_can:
+        if cot not in bang.columns:
+            cot_thieu.append(cot)
+    if cot_thieu:
+        raise ThieuCotError(ten_bang, cot_thieu)
 
 
 def danh_dau_cao_diem(bang: pd.DataFrame, khung: dict) -> pd.Series:
@@ -148,6 +176,8 @@ class MaTranGioTuan:
             "gio": gio_lon,
             "so_thuong_vong": so_lon
         }
+
+
 class BoSoSanhYeuTo:
     """So sanh ty le thuong vong trong gio cao diem giua cac nhom cua tung yeu to.
 
@@ -338,5 +368,124 @@ class BoSoSanhYeuTo:
         b3.insert(0, "hang", range(1, len(b3) + 1))
         self._log.info(f"Xep hang yeu to: {b3['yeu_to'].tolist()}")
         return b3.round(self._so_le)
+
+
+class BoPhanTich:
+    """Kiem tra bang sach va ghep MaTranGioTuan, BoSoSanhYeuTo de tra loi cau hoi.
+
+    Tham so:
+        ma_tran: doi tuong MaTranGioTuan.
+        so_sanh: doi tuong BoSoSanhYeuTo.
+        khung: khoi gio_cao_diem cua cau hinh, dung cho tong_hop.
+        so_le: so chu so le khi lam tron ty le.
+    """
+
+    def __init__(self, ma_tran: MaTranGioTuan, so_sanh: BoSoSanhYeuTo, khung: dict,
+                 so_le: int) -> None:
+        self._ma_tran = ma_tran
+        self._so_sanh = so_sanh
+        self._khung = khung
+        self._so_le = so_le
+        self._log = logging.getLogger(f"{__name__}.{type(self).__name__}")
+
+    @classmethod
+    def tu_cau_hinh(cls, cau_hinh: CauHinh) -> "BoPhanTich":
+        """Dung bo phan tich tu khoi phan_tich cua cau hinh.
+
+        Tham so:
+            cau_hinh: cau hinh dang dung.
+        Tra ve:
+            Doi tuong BoPhanTich.
+        Ngoai le:
+            CauHinhError: khi khoi phan_tich khong phai tu dien.
+        """
+        quy_tac = cau_hinh.lay("phan_tich")
+        if not isinstance(quy_tac, dict):
+            raise CauHinhError("Khoi phan_tich trong tep cau hinh phai la tu dien")
+        return cls(MaTranGioTuan(quy_tac), BoSoSanhYeuTo(quy_tac), quy_tac["gio_cao_diem"],
+                   quy_tac["so_le"])
+
+    def kiem_tra_dau_vao(self, bang: pd.DataFrame, cot_can: list[str]) -> None:
+        """Kiem tra bang du cot, khong rong, cot thu va gio khong toan thieu.
+
+        Tham so:
+            bang: bang sach.
+            cot_can: cac cot phai co.
+        Tra ve:
+            None.
+        Ngoai le:
+            ThieuCotError: khi thieu cot.
+            LoiDuLieu: khi bang rong hoac cot thu / gio toan gia tri thieu.
+        """
+        kiem_tra_cot(bang, cot_can, "bang sach dau vao phan tich")
+        if bang.empty:
+            raise LoiDuLieu("Bang dau vao phan tich khong co dong nao (bang rong)")
+        for cot in ["thu", "gio"]:
+            if cot in bang.columns and bang[cot].isna().all():
+                raise LoiDuLieu(f"Bang dau vao phan tich: cot {cot} toan gia tri thieu")
+
+    def tong_hop(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop so thuong vong va ty le cao diem theo cac cot duoc chi dinh.
+
+        Tham so:
+            df: bang du lieu da lam sach.
+            theo: danh sach ten cot dung de nhom.
+        Tra ve:
+            Bang moi, moi dong la mot nhom, kem so_thuong_vong va ty_le_cao_diem.
+        Ngoai le:
+            ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
+            LoiDuLieu: khi df rong.
+        """
+        self.kiem_tra_dau_vao(df, theo + ["thu", "gio"])
+        bang_tam = df[theo].copy()
+        bang_tam["la_cao_diem"] = danh_dau_cao_diem(df, self._khung)
+
+        nhom = bang_tam.groupby(theo)["la_cao_diem"]
+        ket_qua = pd.DataFrame({"so_thuong_vong": nhom.count(),
+                                "ty_le_cao_diem": (nhom.mean() * 100).round(self._so_le)})
+        return ket_qua.reset_index()
+
+    def tinh_cac_bang(self, df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+        """Tinh 3 bang ket qua b1, b2, b3.
+
+        Tham so:
+            df: bang du lieu da lam sach.
+        Tra ve:
+            Tu dien {"b1": ..., "b2": ..., "b3": ...}.
+        Ngoai le:
+            ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
+        """
+        self.kiem_tra_dau_vao(df, MaTranGioTuan.COT_CAN + self._so_sanh.cac_cot)
+        b2 = self._so_sanh.so_sanh(df)
+        return {"b1": self._ma_tran.tinh(df), "b2": b2, "b3": self._so_sanh.xep_hang(b2)}
+
+    def tra_loi_cau_hoi(self, df: pd.DataFrame) -> dict[str, object]:
+        """Tra loi cau hoi phan tich bang cac con so chinh.
+
+        Tham so:
+            df: bang du lieu da lam sach.
+        Tra ve:
+            Tu dien cac con so tra loi cau hoi (khoa ket_qua cua tom_tat.json).
+        Ngoai le:
+            ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
+        """
+        cac_bang = self.tinh_cac_bang(df)
+        o_dong = self._ma_tran.o_dong_nhat(cac_bang["b1"])
+        b3 = cac_bang["b3"]
+
+        ket_qua = {
+            "ty_le_thuong_vong_gio_cao_diem": self._ma_tran.ty_le_cao_diem(df),
+            "ty_le_thoi_gian_gio_cao_diem": self._ma_tran.ty_le_thoi_gian_cao_diem(),
+            "o_gio_dong_nhat": f"{TEN_THU[o_dong['thu']]} {o_dong['gio']}h",
+            "so_thuong_vong_o_dong_nhat": o_dong["so_thuong_vong"],
+            "yeu_to_thay_doi_nhieu_nhat": str(b3.loc[0, "yeu_to"]),
+            "chenh_lech_lon_nhat_diem_phan_tram": float(b3.loc[0, "chenh_lech"]),
+            "yeu_to_thay_doi_it_nhat": str(b3.loc[len(b3) - 1, "yeu_to"]),
+        }
+        self._log.info(f"Tra loi cau hoi: {ket_qua}")
+        return ket_qua
+
+    def __repr__(self) -> str:
+        return f"BoPhanTich(yeu_to={self._so_sanh.cac_cot})"
 
 
