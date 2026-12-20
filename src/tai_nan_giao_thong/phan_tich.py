@@ -283,7 +283,7 @@ class BoSoSanhYeuTo:
         nhom = tam.groupby(cot, observed=True)["la_cao_diem"]
         ket_qua = pd.DataFrame({
             "so_thuong_vong": nhom.size(),
-            "ty_le_cao_diem": nhom.mean() * 100,
+            "ty_le_cao_diem": (nhom.mean() * 100).round(self._so_le),
         })
         ket_qua = ket_qua.rename_axis("nhom").reset_index()
         ket_qua.insert(0, "yeu_to", ten)
