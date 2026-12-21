@@ -71,3 +71,19 @@ def test_ma_tran_gio_tuan_thieu_cot_thoi_gian(
 
     with pytest.raises(ThieuCotError):
         lop.tinh(bang)
+def test_bo_so_sanh_yeu_to_bo_nhom_nho() -> None:
+    b2 = BoSoSanhYeuTo(quy_tac_phan_tich()).so_sanh(doc_bang_sach_mau())
+    duong = b2[b2["yeu_to"] == "loai_duong"].set_index("nhom")
+    assert not duong.loc["Dual carriageway", "trong_xep_hang"]   # 2 dong < nguong 3
+    assert duong.loc["Single carriageway", "trong_xep_hang"]
+    assert duong["so_thuong_vong"].sum() == 18                    # 2 o thieu khong tinh
+    nguoi = b2[b2["yeu_to"] == "nhom_nguoi"].set_index("nhom")
+    assert not nguoi.loc["Khac", "trong_xep_hang"]                # nhom bi loai theo ten
+
+
+def test_bo_so_sanh_yeu_to_xep_hang_du_ba() -> None:
+    lop = BoSoSanhYeuTo(quy_tac_phan_tich())
+    b3 = lop.xep_hang(lop.so_sanh(doc_bang_sach_mau()))
+    assert b3["yeu_to"].tolist() == ["nhom_nguoi", "loai_duong", "loai_nut_giao"]
+    assert b3["chenh_lech"].tolist() == [58.3, 36.7, 25.0]
+    assert b3["hang"].tolist() == [1, 2, 3]
