@@ -101,7 +101,68 @@ class BieuDoYeuTo(BieuDo):
             raise LoiDuLieu(f"Bang b2 khong co nhom nao cua yeu to {self._yeu_to}")
         return bang
 
-        
+class BieuDoQueKeo(BieuDoYeuTo):
+    """Bieu do que keo ngang: moi nhom lech bao nhieu diem % so voi ty le chung.
+
+    Hai nhom cao nhat va thap nhat (trong cac nhom duoc xep hang) to mau nhan manh.
+    """
+
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve que keo cho yeu to cua hinh.
+
+        Tham so:
+            ax: o ve.
+            du_lieu: bang b2.
+        Tra ve:
+            None.
+        """
+        mau = self._mau
+        bang = self.lay_bang(du_lieu)
+        ty_le_chung = tinh_ty_le_chung(bang)
+        bang = bang.sort_values("ty_le_cao_diem").reset_index(drop=True)  # cao nhat o tren
+        trong = bang[bang["trong_xep_hang"]]
+
+        for i in bang.index:
+            dong = bang.loc[i]
+            lech = dong["ty_le_cao_diem"] - ty_le_chung
+            # Chon mau: nhom khong xep hang -> xam; cao nhat / thap nhat -> nhan manh
+            if not dong["trong_xep_hang"]:
+                mau_que = mau["xam"]
+            elif dong["ty_le_cao_diem"] in (trong["ty_le_cao_diem"].max(),
+                                            trong["ty_le_cao_diem"].min()):
+                mau_que = mau["nhan_manh"]
+            else:
+                mau_que = mau["chinh"]
+            # que = doan thang tu 0 den do lech (hlines), keo = cham tron (scatter)
+            ax.hlines(i, 0, lech, color=mau_que, linewidth=4)
+            ax.scatter(lech, i, s=260, color=mau_que, edgecolor=mau["nen"], linewidth=2,
+                       zorder=3)
+            # ghi ty le that canh cham, ben trai neu lech am
+            if lech >= 0:
+                ax.text(lech + 0.45, i, f"{dong['ty_le_cao_diem']:.1f}%", va="center",
+                        ha="left", fontweight="bold")
+            else:
+                ax.text(lech - 0.45, i, f"{dong['ty_le_cao_diem']:.1f}%", va="center",
+                        ha="right", fontweight="bold")
+
+        ax.axvline(0, color=mau["chu"], linewidth=1.2)  # vach 0 = ty le chung 
+        ax.set_yticks(bang.index, labels=bang["nhom"])
+        gioi_han = (bang["ty_le_cao_diem"] - ty_le_chung).abs().max() + 3
+        ax.set_xlim(-gioi_han, gioi_han)
+        ax.set_xlabel(f"Lech so voi ty le chung {ty_le_chung:.1f}% (diem %)")
+
+        # Chu giai: ve 3 cham rong (khong co diem) chi de lay label
+        ax.scatter([], [], s=100, color=mau["nhan_manh"], label="Cao nhat / thap nhat")
+        ax.scatter([], [], s=100, color=mau["chinh"], label="Nhom duoc xep hang khac")
+        ax.scatter([], [], s=100, color=mau["xam"], label="Khong xep hang (it dong / khong ro)")
+        ax.legend(loc="lower right", frameon=False)
+
+        cao = trong.loc[trong["ty_le_cao_diem"].idxmax()]
+        thap = trong.loc[trong["ty_le_cao_diem"].idxmin()]
+        ax.set_title(f"{self.so_hinh}. {self._nhan}: {cao['nhom']} cao hon muc chung "
+                     f"{cao['ty_le_cao_diem'] - ty_le_chung:.1f} diem, {thap['nhom']} thap hon "
+                     f"{ty_le_chung - thap['ty_le_cao_diem']:.1f} diem",
+                     fontweight="bold", loc="left")        
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     pass
