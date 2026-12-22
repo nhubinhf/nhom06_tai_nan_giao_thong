@@ -128,3 +128,16 @@ def test_bieu_do_que_keo_sai_yeu_to(tmp_path: Path) -> None:
     with pytest.raises(LoiDuLieu):
         bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
     assert plt.get_fignums() == []
+def test_bieu_do_ket_luan_luu_png(tmp_path: Path) -> None:
+    cac_nhan = {"nhom_nguoi": "Nhom nguoi", "loai_duong": "Loai duong",
+                "loai_nut_giao": "Loai nut giao"}
+    bieu_do = BieuDoKetLuan("h5_thu.png", 150, [10, 6], lay_mau(), cac_nhan)
+    tep = bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
+    assert tep == tmp_path / "h5_thu.png"
+    assert plt.get_fignums() == []
+
+
+def test_bieu_do_ket_luan_bang_rong(tmp_path: Path) -> None:
+    bieu_do = BieuDoKetLuan("h5_thu.png", 150, [10, 6], lay_mau(), {})
+    with pytest.raises(LoiDuLieu):
+        bieu_do.luu(pd.DataFrame(), tmp_path)
