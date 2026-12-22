@@ -151,6 +151,7 @@ class BieuDoQueKeo(BieuDoYeuTo):
         gioi_han = (bang["ty_le_cao_diem"] - ty_le_chung).abs().max() + 3
         ax.set_xlim(-gioi_han, gioi_han)
         ax.set_xlabel(f"Lech so voi ty le chung {ty_le_chung:.1f}% (diem %)")
+        ax.set_ylabel(self._nhan)
 
         # Chu giai: ve 3 cham rong (khong co diem) chi de lay label
         ax.scatter([], [], s=100, color=mau["nhan_manh"], label="Cao nhat / thap nhat")
@@ -219,6 +220,7 @@ class BieuDoCotDamNhat(BieuDoYeuTo):
         ax.set_yticks(bang.index, labels=bang["nhom"])
         ax.set_xlim(0, cao_nhat + 5)  # truc bat dau tu 0
         ax.set_xlabel("Ty le thuong vong trong gio cao diem (%)")
+        ax.set_ylabel(self._nhan)
         ax.set_title(f"{self.so_hinh}. {self._nhan}: nhom cao nhat va thap nhat\n"
                      f"chenh {cao_nhat - thap_nhat:.1f} diem %", fontweight="bold", loc="left")
 
@@ -282,7 +284,7 @@ class BieuDoCotChong(BieuDoYeuTo):
         ax.set_ylabel(
             f"% thuong vong cua tung nhom ({self._nhan.lower()})"
         )
-
+        ax.set_xlabel(self._nhan)
         ax.legend(
             loc="upper center",
             bbox_to_anchor=(0.5, -0.1),
@@ -372,6 +374,7 @@ class BieuDoKetLuan(BieuDo):
         ax.set_xlim(truc_tu, cao.max() + 3)
         ax.set_ylim(-0.8, len(cac_yeu_to) - 0.2)
         ax.set_xlabel(f"Ty le thuong vong roi vao gio cao diem (%) - truc bat dau tu {truc_tu}%")
+        ax.set_ylabel("Yeu to")
         ax.set_title("H5. Ket luan: yeu to nao lam muc tap trung gio cao diem thay doi nhieu nhat?"
                      "\n(so ben phai = chenh lech giua nhom cao nhat va thap nhat, diem %)",
                      fontweight="bold", loc="left")
