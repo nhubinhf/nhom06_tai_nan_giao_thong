@@ -1,34 +1,18 @@
 """Kiem thu cac buoc lam sach du lieu."""
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-
-SRC = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC))
-
-from tai_nan_giao_thong import lam_sach, nap_du_lieu, thong_ke_lam_sach
-from tai_nan_giao_thong.cau_hinh import CauHinh
-from tai_nan_giao_thong.lam_sach import (
-    noi_danh_sach,
-    BangTraMa,
-    BoChuanHoaDanhMuc,
-    BoLamSach,
-    BoLoaiTrung,
-    BoXuLyGiaTriThieu,
-    BoChuyenKieuThoiGian,
-)
-from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError, CauHinhError
-
+THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
 
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
     """Moi kiem thu dung cau_hinh_mau.yaml, khong doc data/."""
+    monkeypatch.syspath_prepend(str(THU_MUC_SRC))
     tep = THU_MUC_MAU / "cau_hinh_mau.yaml"
     monkeypatch.setenv("STATS19_CAU_HINH", str(tep))
     return tep
@@ -42,6 +26,8 @@ def doc_bang_mau() -> pd.DataFrame:
 
 def quy_tac_lam_sach() -> dict:
     """Lay cac quy tac lam sach tu cau hinh."""
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+
     quy_tac = CauHinh.mac_dinh().lay("lam_sach")
     assert isinstance(quy_tac, dict)
     return quy_tac
@@ -51,18 +37,27 @@ def quy_tac_lam_sach() -> dict:
 # ===================================================
 
 def test_lam_sach_bang_rong() -> None:
+    from tai_nan_giao_thong import lam_sach
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bang_rong = doc_bang_mau().head(0)
     with pytest.raises(LoiDuLieu):
         lam_sach(bang_rong)
 
 
 def test_lam_sach_thieu_cot() -> None:
+    from tai_nan_giao_thong import lam_sach
+    from tai_nan_giao_thong.lop_co_so import ThieuCotError
+
     bang = doc_bang_mau().drop(columns="date")
     with pytest.raises(ThieuCotError):
         lam_sach(bang)
 
 
 def test_lam_sach_cot_toan_thieu() -> None:
+    from tai_nan_giao_thong import lam_sach
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bang = doc_bang_mau()
     bang["date"] = ""
     with pytest.raises(LoiDuLieu):
@@ -70,6 +65,8 @@ def test_lam_sach_cot_toan_thieu() -> None:
 
 
 def test_lam_sach_khi_goi_hai_lan_thi_ket_qua_giong_nhau() -> None:
+    from tai_nan_giao_thong import lam_sach
+
     bang = doc_bang_mau()
     assert lam_sach(bang).equals(lam_sach(bang))
 
@@ -79,6 +76,8 @@ def test_thong_ke_lam_sach_bat_bien() -> None:
     #   danh_muc_chuan_hoa = 1 o (junction_detail cua MAU0003)
     #   kieu_sai = 3 o (date 31/02 cua 2 dong MAU0004 + time 25:99 cua MAU0005)
     #   # gia_tri_thieu = 10 o (MAU0003: 1, MAU0004: 8, MAU0005: 1)
+    from tai_nan_giao_thong import lam_sach, thong_ke_lam_sach
+
     truoc = doc_bang_mau()
     sau = lam_sach(truoc)
     assert thong_ke_lam_sach(truoc, sau) == {
@@ -90,6 +89,8 @@ def test_thong_ke_lam_sach_bat_bien() -> None:
 
 
 def test_thong_ke_lam_sach_du_bon_khoa() -> None:
+    from tai_nan_giao_thong import lam_sach, nap_du_lieu, thong_ke_lam_sach
+
     bang = nap_du_lieu(THU_MUC_MAU)
     thong_ke = thong_ke_lam_sach(bang, lam_sach(bang))
     assert list(thong_ke) == ["gia_tri_thieu", 
@@ -102,6 +103,9 @@ def test_thong_ke_lam_sach_du_bon_khoa() -> None:
 
 
 def test_thong_ke_lam_sach_bang_rong() -> None:
+    from tai_nan_giao_thong import thong_ke_lam_sach
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bang_rong = doc_bang_mau().head(0)
     with pytest.raises(LoiDuLieu):
         thong_ke_lam_sach(bang_rong, bang_rong)
@@ -113,6 +117,8 @@ def test_thong_ke_lam_sach_bang_rong() -> None:
 
 def test_noi_danh_sach_sap_xep_va_giu_ma_trung() -> None:
     """Kiem tra danh sach ma duoc sap xep va giu lai ma trung."""
+    from tai_nan_giao_thong.lam_sach import noi_danh_sach
+
     assert noi_danh_sach(pd.Series([9, 0, 9])) == "0,9,9" # so nguyen
     assert noi_danh_sach(pd.Series([9.0, 0.0, 8.0])) == "0,8,9" # so thuc co phan thap phan = 0
     assert noi_danh_sach(pd.Series(["9", "0", "3"])) == "0,3,9" # chuoi so nguyen
@@ -123,6 +129,8 @@ def test_noi_danh_sach_sap_xep_va_giu_ma_trung() -> None:
 
 def test_bo_loai_trung_giu_ma_nho_hon() -> None:
     """Kiem tra vu trung thi giu collision_index nho hon."""
+    from tai_nan_giao_thong.lam_sach import BoLoaiTrung
+
     buoc = BoLoaiTrung(quy_tac_lam_sach()["loai_trung"])
 
     bang = doc_bang_mau()
@@ -140,6 +148,8 @@ def test_bo_loai_trung_bo_qua_vu_thieu_toa_do() -> None:
     Do khi ca 2 vu thieu toa do giong het nhau thi khong the
     khang dinh 2 vu do trung nhau.
     """
+    from tai_nan_giao_thong.lam_sach import BoLoaiTrung
+
     bang = doc_bang_mau()
     vu_4 = bang[bang["collision_index"] == "MAU0004"]
     vu_8 = vu_4.copy()
@@ -156,6 +166,8 @@ def test_bo_loai_trung_bo_qua_vu_thieu_toa_do() -> None:
 
 def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
     """Kiem tra khong loai nham hai vu co danh sach casualty_type khac nhau."""
+    from tai_nan_giao_thong.lam_sach import BoLoaiTrung
+
     buoc = BoLoaiTrung(quy_tac_lam_sach()["loai_trung"])
 
     bang = doc_bang_mau()
@@ -171,6 +183,9 @@ def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
 
 def test_bang_tra_ma_tra_nhan() -> None:
     """Kiem tra nhan loai duong va cac ma 23, 33 trong bang tra mau."""
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lam_sach import BangTraMa
+
     bang_tra = BangTraMa.tu_cau_hinh(CauHinh.mac_dinh())
     nhan_duong = bang_tra.tu_dien_nhan("road_type")
     nhan_nguoi = bang_tra.tu_dien_nhan("casualty_type")
@@ -185,6 +200,9 @@ def test_bang_tra_ma_tra_nhan() -> None:
 
 def test_bo_chuan_hoa_danh_muc_ma_la() -> None:
     """Kiem tra sua ma nut giao va xep ma nguoi la vao nhom chua phan loai."""
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lam_sach import BangTraMa, BoChuanHoaDanhMuc
+
     quy_tac = quy_tac_lam_sach()
     bang_tra = BangTraMa.tu_cau_hinh(CauHinh.mac_dinh())
     buoc = BoChuanHoaDanhMuc(bang_tra, quy_tac)
@@ -205,6 +223,8 @@ def test_bo_chuan_hoa_danh_muc_ma_la() -> None:
 
 def test_bo_xu_ly_gia_tri_thieu_dem_o() -> None:
     """Kiem tra BoXuLyGiaTriThieu dem dung so o thieu va khong bo dong."""
+    from tai_nan_giao_thong.lam_sach import BoXuLyGiaTriThieu
+
     buoc = BoXuLyGiaTriThieu(quy_tac_lam_sach())
 
     bang = doc_bang_mau()
@@ -235,6 +255,8 @@ def test_bo_xu_ly_gia_tri_thieu_dem_o() -> None:
 
 def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
     """Kiem tra chuyen kieu ngay gio va tao cac cot thoi gian trong tuan."""
+    from tai_nan_giao_thong.lam_sach import BoChuyenKieuThoiGian
+
     buoc = BoChuyenKieuThoiGian(quy_tac_lam_sach())
 
     bang = doc_bang_mau()
@@ -268,6 +290,9 @@ def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
 # ===================================================
 
 def test_bo_lam_sach_du_bon_khau() -> None:
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lam_sach import BoLamSach
+
     bo = BoLamSach.tu_cau_hinh(CauHinh.mac_dinh())
     assert len(bo) == 4
     assert repr(bo) == ("BoLamSach(cac_buoc=['loai_trung', 'chuan_hoa_danh_muc', "
@@ -275,6 +300,8 @@ def test_bo_lam_sach_du_bon_khau() -> None:
 
 
 def test_lam_sach_khong_sua_dau_vao() -> None:
+    from tai_nan_giao_thong import lam_sach
+
     bang = doc_bang_mau()
     ban_sao = bang.copy()
     lam_sach(bang)
@@ -282,10 +309,11 @@ def test_lam_sach_khong_sua_dau_vao() -> None:
 
 
 def test_lam_sach_chay_du_lieu_mau() -> None:
+    from tai_nan_giao_thong import lam_sach, nap_du_lieu
+
     bang = nap_du_lieu(THU_MUC_MAU)
     sach = lam_sach(bang)
     assert list(sach.columns) == quy_tac_lam_sach()["cot_giu_lai"]
     assert len(sach) <= len(bang)
     assert sach["o_gio_tuan"].min() >= 0
     assert sach["o_gio_tuan"].max() <= 167
-

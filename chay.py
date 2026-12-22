@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+import pandas as pd
+
 THU_MUC_GOC = Path(__file__).resolve().parent
 
 GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do")
@@ -129,8 +131,6 @@ def chay_lam_sach(cau_hinh: object) -> None:
     """
     import json
 
-    import pandas as pd
-
     from tai_nan_giao_thong import lam_sach, thong_ke_lam_sach
     from tai_nan_giao_thong.cau_hinh import CauHinh
     from tai_nan_giao_thong.lop_co_so import CauHinhError, LoiDuLieu
@@ -176,6 +176,139 @@ def chay_lam_sach(cau_hinh: object) -> None:
     log.info(f"Luu so lieu lam sach vao {tep_thong_ke.relative_to(cau_hinh.thu_muc_goc)}")
 
 
+def doc_bang_sach(cau_hinh: object) -> pd.DataFrame:
+    """Doc bang sach do giai doan lam-sach luu lai.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh dang dung.
+    Tra ve:
+        Bang sach.
+    Ngoai le:
+        LoiDuLieu: khi chua co tep bang sach hoac tep khong chua bang.
+    """
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lop_co_so import CauHinhError, LoiDuLieu
+
+    if not isinstance(cau_hinh, CauHinh):
+        raise CauHinhError("Doi tuong cau hinh truyen vao khong phai CauHinh")
+    tep_vao = cau_hinh.duong_dan("tep_sau_lam_sach")
+    if not tep_vao.is_file():
+        raise LoiDuLieu(f"Chua co tep {tep_vao.name}, hay chay --giai-doan lam-sach truoc")
+    bang = pd.read_pickle(tep_vao)
+    if not isinstance(bang, pd.DataFrame):
+        raise LoiDuLieu(f"Tep {tep_vao.name} khong chua bang DataFrame")
+    return bang
+
+
+def chay_phan_tich(cau_hinh: object) -> None:
+    """Giai doan phan-tich: tinh bang b1, b2, b3 va tra loi cau hoi.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh dang dung.
+    Tra ve:
+        None.
+    Ngoai le:
+        LoiDuLieu: khi chua co bang sach hoac bang khong phan tich duoc.
+    """
+    import json
+
+    from tai_nan_giao_thong import tra_loi_cau_hoi
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lop_co_so import CauHinhError
+    from tai_nan_giao_thong.phan_tich import BoPhanTich
+
+    log = logging.getLogger("chay")
+    bang = doc_bang_sach(cau_hinh)
+    if not isinstance(cau_hinh, CauHinh):
+        raise CauHinhError("Doi tuong cau hinh truyen vao khong phai CauHinh")
+    log.info(f"Phan tich: vao {len(bang)} dong")
+
+    # Tinh 3 bang ket qua va luu csv vao ket_qua/bang
+    ten_tep_bang = cau_hinh.lay("bang")
+    if not isinstance(ten_tep_bang, dict):
+        raise CauHinhError("Khoi bang trong tep cau hinh phai la tu dien")
+    cac_bang = BoPhanTich.tu_cau_hinh(cau_hinh).tinh_cac_bang(bang)
+    thu_muc_bang = cau_hinh.duong_dan("bang")
+    thu_muc_bang.mkdir(parents=True, exist_ok=True)
+    for ten, bang_ket_qua in cac_bang.items():
+        tep = thu_muc_bang / ten_tep_bang[ten]
+        bang_ket_qua.to_csv(tep, encoding="utf-8", index=(ten == "b1"))  # b1 giu nhan thu
+        log.info(f"Luu bang {ten}: {len(bang_ket_qua)} dong vao {tep.name}")
+
+    # Tra loi cau hoi, luu lai de ghi tom_tat.json o cuoi
+    ket_qua = tra_loi_cau_hoi(bang)
+    tep_ra = cau_hinh.duong_dan("tep_sau_phan_tich")
+    tep_ra.parent.mkdir(parents=True, exist_ok=True)
+    with open(tep_ra, "w", encoding="utf-8") as tep:
+        json.dump(ket_qua, tep, ensure_ascii=False, indent=2)
+
+def chay_bieu_do(cau_hinh: object) -> None:
+    """Giai doan bieu-do: ve 5 bieu do vao ket_qua/hinh.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh dang dung.
+    Tra ve:
+        None.
+    Ngoai le:
+        LoiDuLieu: khi chua co bang sach hoac bang khong ve duoc.
+    """
+    from tai_nan_giao_thong import ve_bieu_do
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lop_co_so import CauHinhError
+
+    log = logging.getLogger("chay")
+    bang = doc_bang_sach(cau_hinh)
+    if not isinstance(cau_hinh, CauHinh):
+        raise CauHinhError("Doi tuong cau hinh truyen vao khong phai CauHinh")
+    cac_tep = ve_bieu_do(bang, cau_hinh.duong_dan("hinh"))
+    cac_ten = [tep.name for tep in cac_tep]
+    log.info(f"Bieu do: vao {len(bang)} dong, ra {len(cac_tep)} hinh {cac_ten}")
+
+
+def ghi_tom_tat(cau_hinh: object, thoi_gian: float) -> None:
+    """Gom so lieu cac giai doan va ghi ket_qua/tom_tat.json.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinh dang dung.
+        thoi_gian: so giay chay ca chuong trinh.
+    Tra ve:
+        None.
+    Ngoai le:
+        LoiDuLieu: khi thieu tep so lieu cua giai doan truoc.
+    """
+    import json
+
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lop_co_so import CauHinhError, LoiDuLieu
+    from tai_nan_giao_thong.phan_tich import BoGhiKetQua
+
+    if not isinstance(cau_hinh, CauHinh):
+        raise CauHinhError("Doi tuong cau hinh truyen vao khong phai CauHinh")
+
+    # So lieu lam sach (giai doan lam-sach luu) va ket qua (giai doan phan-tich luu)
+    tep_lam_sach = cau_hinh.duong_dan("tep_sau_lam_sach").parent / "thong_ke_lam_sach.json"
+    tep_phan_tich = cau_hinh.duong_dan("tep_sau_phan_tich")
+    for tep in [tep_lam_sach, tep_phan_tich]:
+        if not tep.is_file():
+            raise LoiDuLieu(f"Chua co tep {tep.name}, hay chay --giai-doan tat-ca")
+    with open(tep_lam_sach, encoding="utf-8") as tep:
+        so_lieu_lam_sach = json.load(tep)
+    with open(tep_phan_tich, encoding="utf-8") as tep:
+        ket_qua = json.load(tep)
+
+    # Danh sach tep hinh va bang lay theo ten trong cau hinh
+    ten_hinh = cau_hinh.lay("bieu_do.tep")
+    ten_bang = cau_hinh.lay("bang")
+    if not isinstance(ten_hinh, dict) or not isinstance(ten_bang, dict):
+        raise CauHinhError("Khoi bieu_do.tep va bang phai la tu dien")
+    cac_hinh = [cau_hinh.duong_dan("hinh") / ten for ten in ten_hinh.values()]
+    cac_bang = [cau_hinh.duong_dan("bang") / ten for ten in ten_bang.values()]
+
+    bo_ghi = BoGhiKetQua(cau_hinh)
+    noi_dung = bo_ghi.tao_noi_dung(so_lieu_lam_sach, ket_qua, cac_hinh, cac_bang, thoi_gian)
+    bo_ghi.ghi(noi_dung)
+
+
 def chay_giai_doan(ten: str, cau_hinh: object) -> None:
     """Chay mot giai doan, tinh thoi gian thuc hien va in ra mot dong
     thong bao khi giai doan hoan tat
@@ -200,6 +333,10 @@ def chay_giai_doan(ten: str, cau_hinh: object) -> None:
         chay_nap(cau_hinh)
     elif ten == "lam-sach":
         chay_lam_sach(cau_hinh)
+    elif ten == "phan-tich":
+        chay_phan_tich(cau_hinh)
+    elif ten == "bieu-do":
+        chay_bieu_do(cau_hinh)
     else:
         raise LoiDuLieu(f"Giai doan {ten} chua duoc cai dat")
 
@@ -244,9 +381,12 @@ def main() -> int:
         cac_giai_doan = (tham_so.giai_doan,)
 
     # chay lan luot; gap loi thi ghi nhat ky, in mot dong, tra ma 1
+    bat_dau = time.perf_counter()
     try:
         for ten in cac_giai_doan:
             chay_giai_doan(ten, cau_hinh)
+        if tham_so.giai_doan == "tat-ca":
+            ghi_tom_tat(cau_hinh, time.perf_counter() - bat_dau)
     except LoiDuLieu as loi:
         log.error(f"Dung chuong trinh: {loi}")
         return bao_loi(str(loi))

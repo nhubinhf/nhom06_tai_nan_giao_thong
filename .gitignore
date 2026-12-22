@@ -1,81 +1,16 @@
+# 1. Du lieu: giu data/raw/ (6 tep CSV goc) va data/external/ (tep Excel tra ma).
+#    Bo qua du lieu trung gian do chuong trinh tu tao lai.
+data/interim/
+data/processed/
 
-# ==========================================
-# 1. PROJECT DATA
-# ==========================================
+# 2. Ket qua do chuong trinh tao ra (chay lai: python chay.py --giai-doan tat-ca)
+ket_qua/
 
-# Ignore all data files and folders
-/data/*
-
-# Allow source reference directory
-!/data/raw/
-
-# Ignore all raw data files
-/data/raw/*
-
-# Allow only the source reference text file
-!/data/raw/nguon_du_lieu.txt
-
-# Ignore generated results
-/ket_qua/
-
-# ==========================================
-# 2. PYTHON VIRTUAL ENVIRONMENT
-# ==========================================
-
+# 3. Moi truong ao
 .venv/
-venv/
-env/
 
-# ==========================================
-# 3. PYTHON CACHE
-# ==========================================
-
+# 4. Tep tam cua Python, pytest va Jupyter
 __pycache__/
-*.py[cod]
-*$py.class
-
-# ==========================================
-# 4. JUPYTER NOTEBOOK
-# ==========================================
-
-.ipynb_checkpoints/
-
-# ==========================================
-# 5. TESTING AND DEVELOPMENT CACHE
-# ==========================================
-
+*.pyc
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# ==========================================
-# 6. IDE AND EDITOR
-# ==========================================
-
-.idea/
-*.swp
-*.swo
-
-# ==========================================
-# 7. LOGS AND TEMPORARY FILES
-# ==========================================
-
-*.log
-*.tmp
-*.bak
-
-# ==========================================
-# 8. ENVIRONMENT VARIABLES AND SECRETS
-# ==========================================
-
-.env
-.env.*
-!.env.example
-
-# ==========================================
-# 9. OPERATING SYSTEM
-# ==========================================
-
-.DS_Store
-Thumbs.db
-desktop.ini
+.ipynb_checkpoints/
