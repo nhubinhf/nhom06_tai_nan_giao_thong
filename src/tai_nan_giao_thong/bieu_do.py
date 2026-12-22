@@ -1,9 +1,12 @@
-import pandas as pd
+import logging
 from pathlib import Path
-import matplotlib.pyplot as plt
 
-from tai_nan_giao_thong.phan_tich import TEN_THU
-from .lop_co_so import BieuDo
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from .cau_hinh import CauHinh
+from .lop_co_so import BieuDo, CauHinhError, LoiDuLieu
+from .phan_tich import TEN_THU, BoPhanTich
 
 # =====================================================================
 # H1 - BIEU DO NHIET THU x GIO
@@ -163,6 +166,63 @@ class BieuDoQueKeo(BieuDoYeuTo):
                      f"{cao['ty_le_cao_diem'] - ty_le_chung:.1f} diem, {thap['nhom']} thap hon "
                      f"{ty_le_chung - thap['ty_le_cao_diem']:.1f} diem",
                      fontweight="bold", loc="left")        
+
+class BieuDoCotDamNhat(BieuDoYeuTo):
+    """Bieu do cot ngang da sap xep, to dam dan theo ty le va kem vach ty le chung."""
+
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve bieu do cot ngang cho tung yeu to tu bang du lieu dau vao.
+
+        Tham so:
+            ax: o ve.
+            du_lieu: bang b2.
+            
+        Tra ve:
+            None.
+        """
+        mau = self._mau
+        bang = self.lay_bang(du_lieu)
+        ty_le_chung = tinh_ty_le_chung(bang)
+        # Sap tang dan de cot cao nhat nam tren cung khi ve truc ngang
+        bang = bang.sort_values("ty_le_cao_diem").reset_index(drop=True)
+        trong = bang[bang["trong_xep_hang"]]
+        thap_nhat = trong["ty_le_cao_diem"].min()
+        cao_nhat = trong["ty_le_cao_diem"].max()
+
+        # Lay mau tu thang mau: 0.35 (nhat) cho nhom thap nhat -> 0.95 (dam) cho cao nhat
+        thang_mau = plt.get_cmap(mau["bang_mau"])
+        cac_mau = []
+        for i in bang.index:
+            if not bang.loc[i, "trong_xep_hang"]:
+                cac_mau.append(mau["xam"])
+            elif cao_nhat == thap_nhat:
+                cac_mau.append(thang_mau(0.95))
+            else:
+                vi_tri = (bang.loc[i, "ty_le_cao_diem"] - thap_nhat) / (cao_nhat - thap_nhat)
+                cac_mau.append(thang_mau(0.35 + 0.6 * vi_tri))
+        ax.barh(bang.index, bang["ty_le_cao_diem"], color=cac_mau, height=0.65)
+
+        # Ghi so % ben trong dau cot: chu trang tren cot dam, chu dam tren cot xam
+        for i in bang.index:
+            mau_chu = "white"
+            if not bang.loc[i, "trong_xep_hang"]:
+                mau_chu = mau["chu"]
+            ax.text(bang.loc[i, "ty_le_cao_diem"] - 0.6, i,
+                    f"{bang.loc[i, 'ty_le_cao_diem']:.1f}%", va="center", ha="right",
+                    color=mau_chu, fontweight="bold")
+
+        ax.axvline(ty_le_chung, color=mau["nhan_manh"], linestyle="--", linewidth=1.8,
+                   label=f"Ty le chung {ty_le_chung:.1f}%")
+        # Cot do dai 0 chi de tao o mau xam cho chu thich (khong hien tren hinh)
+        ax.barh([0], [0], color=mau["xam"], label="Khong xep hang (it dong / khong ro)")
+        # bbox_to_anchor (ngoai Bai 17): dat chu thich ngay duoi truc x, khong de len cot
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False,
+                  fontsize=9)
+        ax.set_yticks(bang.index, labels=bang["nhom"])
+        ax.set_xlim(0, cao_nhat + 5)  # truc bat dau tu 0
+        ax.set_xlabel("Ty le thuong vong trong gio cao diem (%)")
+        ax.set_title(f"{self.so_hinh}. {self._nhan}: nhom cao nhat va thap nhat\n"
+                     f"chenh {cao_nhat - thap_nhat:.1f} diem %", fontweight="bold", loc="left")
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     pass
