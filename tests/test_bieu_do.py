@@ -72,3 +72,15 @@ def test_bieu_do_nhiet_gio_tuan_bang_rong(tmp_path: Path) -> None:
 
     # Kiem tra khong con hinh nao mo.
     assert plt.get_fignums() == []
+def test_bieu_do_que_keo_luu_png(tmp_path: Path) -> None:
+    bieu_do = BieuDoQueKeo("h2_thu.png", 150, [8, 5], lay_mau(), "nhom_nguoi", "Nhom nguoi")
+    tep = bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
+    assert tep == tmp_path / "h2_thu.png"
+    assert plt.get_fignums() == []
+
+
+def test_bieu_do_que_keo_sai_yeu_to(tmp_path: Path) -> None:
+    bieu_do = BieuDoQueKeo("h2_thu.png", 150, [8, 5], lay_mau(), "khong_co", "Khong co")
+    with pytest.raises(LoiDuLieu):
+        bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
+    assert plt.get_fignums() == []
