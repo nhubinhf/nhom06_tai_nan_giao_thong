@@ -53,9 +53,7 @@ class BieuDoNhietGioTuan(BieuDo):
         ax.set_ylabel("Thu trong tuan")
         ax.set_title("H1. So thuong vong theo thu va gio, GB 2023-2025")
 
-# =====================================================================
-# H2, H3, H4 - BIEU DO COT NGANG CHO TUNG YEU TO
-# =====================================================================
+
 def tinh_ty_le_chung(bang: pd.DataFrame) -> float:
     """Ty le cao diem chung cua cac nhom trong bang (co trong so theo so thuong vong).
 
@@ -224,5 +222,86 @@ class BieuDoCotDamNhat(BieuDoYeuTo):
         ax.set_title(f"{self.so_hinh}. {self._nhan}: nhom cao nhat va thap nhat\n"
                      f"chenh {cao_nhat - thap_nhat:.1f} diem %", fontweight="bold", loc="left")
 
+class BieuDoCotChong(BieuDoYeuTo):
+    """Cot dung chong 100%: phan dam la % thuong vong trong gio cao diem cua nhom."""
+
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve cot chong cho cac nhom duoc xep hang cua yeu to.
+
+        Tham so:
+            ax: o ve.
+            du_lieu: bang b2.
+        """
+        mau = self._mau
+        bang = self.lay_bang(du_lieu)
+        bang = bang[bang["trong_xep_hang"]]
+        bang = bang.sort_values(
+            "ty_le_cao_diem",
+            ascending=False
+        ).reset_index(drop=True)
+
+        ax.bar(
+            bang.index,
+            bang["ty_le_cao_diem"],
+            color=mau["chinh"],
+            width=0.6,
+            label="Trong gio cao diem"
+        )
+
+        ax.bar(
+            bang.index,
+            100 - bang["ty_le_cao_diem"],
+            bottom=bang["ty_le_cao_diem"],
+            color=mau["nen_cot"],
+            width=0.6,
+            label="Ngoai gio cao diem"
+        )
+
+        for i in bang.index:
+            ax.text(
+                i,
+                bang.loc[i, "ty_le_cao_diem"] / 2,
+                f"{bang.loc[i, 'ty_le_cao_diem']:.1f}%",
+                ha="center",
+                color="white",
+                fontweight="bold",
+                fontsize=13
+            )
+
+            ax.text(
+                i,
+                102,
+                f"{bang.loc[i, 'so_thuong_vong']:,} nguoi",
+                ha="center",
+                fontsize=9,
+                color=mau["truc"]
+            )
+
+        ax.set_xticks(bang.index, labels=bang["nhom"])
+        ax.set_ylim(0, 108)
+        ax.set_ylabel(
+            f"% thuong vong cua tung nhom ({self._nhan.lower()})"
+        )
+
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.1),
+            ncol=2,
+            frameon=False
+        )
+
+        chenh = (
+            bang["ty_le_cao_diem"].max()
+            - bang["ty_le_cao_diem"].min()
+        )
+
+        ax.set_title(
+            f"{self.so_hinh}. {self._nhan}: phan trong gio cao diem cua cac nhom "
+            f"(chenh {chenh:.1f} diem %)",
+            fontweight="bold",
+            loc="left"
+        )
+
+        
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     pass
