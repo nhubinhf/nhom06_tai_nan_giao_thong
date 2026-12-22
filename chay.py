@@ -381,9 +381,12 @@ def main() -> int:
         cac_giai_doan = (tham_so.giai_doan,)
 
     # chay lan luot; gap loi thi ghi nhat ky, in mot dong, tra ma 1
+    bat_dau = time.perf_counter()
     try:
         for ten in cac_giai_doan:
             chay_giai_doan(ten, cau_hinh)
+        if tham_so.giai_doan == "tat-ca":
+                    ghi_tom_tat(cau_hinh, time.perf_counter() - bat_dau)
     except LoiDuLieu as loi:
         log.error(f"Dung chuong trinh: {loi}")
         return bao_loi(str(loi))
