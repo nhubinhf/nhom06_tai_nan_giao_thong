@@ -38,16 +38,6 @@ class NguonCsvStats19(NguonDuLieu):
         self._cot_khoa = list(cot_khoa)
         self._ma_hoa = ma_hoa
         self._phan_cach = phan_cach
-        self._so_dong_theo_tep: dict[str, int] = {}
-
-    @property
-    def so_dong_theo_tep(self) -> dict[str, int]:
-        """Cho biet so dong da doc tu tung tep CSV.
-
-        Tra ve:
-            Tu dien co khoa la ten tep va gia tri la so dong du lieu.
-        """
-        return dict(self._so_dong_theo_tep)
 
     def liet_ke_tep(self) -> dict[int, Path]:
         """Tim tep cua tung nam trong thu muc.
@@ -92,7 +82,6 @@ class NguonCsvStats19(NguonDuLieu):
             ThieuCotError: khi mot tep thieu cot.
             LoiDuLieu: khi thieu tep, tep rong, sai ma hoa hoac cot khoa toan thieu.
         """
-        self._so_dong_theo_tep = {}
         cac_phan = []
         for tep in self.liet_ke_tep().values():
             try:
@@ -119,7 +108,6 @@ class NguonCsvStats19(NguonDuLieu):
                 raise LoiDuLieu(f"Tep {tep.name}: khong doc duoc voi ma hoa {self._ma_hoa}")
             self.kiem_tra_bang(phan, self._cot_khoa, tep.name)
             so_dong = len(phan)
-            self._so_dong_theo_tep[tep.name] = so_dong
             self._log.info(f"Doc {tep.name}: {so_dong} dong x {len(self._cot)} cot")
             cac_phan.append(phan)
         bang = pd.concat(cac_phan, ignore_index=True)
