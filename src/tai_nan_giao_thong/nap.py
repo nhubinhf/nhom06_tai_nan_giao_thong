@@ -287,28 +287,6 @@ class BoNapDuLieu:
         nguon_phai = cls.tao_nguon_csv(cau_hinh, bang_phai, thu_muc)
         return cls(nguon_trai, nguon_phai, quy_tac)
 
-    @property
-    def so_dong_vao(self) -> dict[str, int]:
-        """
-        Dem so dong cua hai bang du lieu truoc khi ghep, phan loai theo
-        ten nguon
-
-        Tra ve:
-            Thong tin so dong cua tung bang du lieu theo ten nguon
-        """
-        return dict(self._so_dong_vao)
-
-    @property
-    def so_mo_coi(self) -> int:
-        """
-        Dem so dong trong bang trai co khoa khong ton tai trong bang phai
-        o lan nap du lieu gan nhat
-
-        Tra ve:
-            So luong dong co khoa khong tim thay ban ghi tuong ung
-        """
-        return self._so_mo_coi
-
     def kiem_tra_nam(self, trai: pd.DataFrame, phai: pd.DataFrame) -> None:
         """
         Kiem tra tap nam cua bang nan nhan va bang va cham co trung nhau
