@@ -18,5 +18,4 @@ DINH DANG:
 CSV
 
 GHI CHU:
-Du lieu goc duoc luu tai thu muc data/raw/ tren may local.
-Khong dua file du lieu tho len GitHub
+Du lieu goc duoc luu tai thu muc data/raw/
