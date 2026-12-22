@@ -8,9 +8,12 @@ import pytest
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
-from tai_nan_giao_thong.bieu_do import BieuDoNhietGioTuan
+from tai_nan_giao_thong import ve_bieu_do
+from tai_nan_giao_thong.bieu_do import (BieuDoCotChong, BieuDoCotDamNhat, BieuDoKetLuan,
+                                        BieuDoNhietGioTuan, BieuDoQueKeo)
 from tai_nan_giao_thong.cau_hinh import CauHinh
-from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+from tai_nan_giao_thong.lop_co_so import BieuDo, LoiDuLieu
+
 from tai_nan_giao_thong.phan_tich import BoPhanTich
 
 
@@ -36,6 +39,47 @@ def tinh_bang_mau() -> dict[str, pd.DataFrame]:
         CauHinh.mac_dinh()
     ).tinh_cac_bang(doc_bang_sach_mau())
 
+
+# Cac test h2-h5 can bang mau nay de tao bieu do.
+def lay_mau() -> dict:
+    """Bang mau tong lanh trong cau_hinh_mau.yaml (khoi bieu_do.mau)."""
+    return CauHinh.mac_dinh().lay("bieu_do.mau")
+
+
+# =====================================================================
+# MUC 1 - Test chung cho ve_bieu_do, va test cho BieuDo, BieuDoCotDamNhat
+# Nguoi viet: Kha Ngan  |  Buoc 8
+# =====================================================================
+def test_ve_bieu_do_tra_ve_du_tep(tmp_path: Path) -> None:
+    cac_tep = ve_bieu_do(doc_bang_sach_mau(), tmp_path)
+    assert [tep.name for tep in cac_tep] == ["h1_nhiet_gio_tuan.png", "h2_nhom_nguoi.png",
+                                             "h3_loai_nut_giao.png", "h4_loai_duong.png",
+                                             "h5_ket_luan_yeu_to.png"]
+    for tep in cac_tep:
+        assert tep.is_file()
+        assert tep.parent == tmp_path               # chi ghi vao thu_muc_ra
+
+
+def test_ve_bieu_do_bang_rong(tmp_path: Path) -> None:
+    bang_rong = doc_bang_sach_mau().head(0)
+    with pytest.raises(LoiDuLieu):
+        ve_bieu_do(bang_rong, tmp_path)
+    assert list(tmp_path.iterdir()) == []           # loi thi khong de lai tep nao
+
+
+def test_bieu_do_thieu_ve() -> None:
+    class BieuDoChuaVe(BieuDo):                     # lop con quen viet ve()
+        BANG_CAN = "b1"
+
+    with pytest.raises(TypeError):
+        BieuDoChuaVe("thu.png", 150, [4, 3])
+
+
+def test_bieu_do_cot_dam_nhat_luu_png(tmp_path: Path) -> None:
+    bieu_do = BieuDoCotDamNhat("h3_thu.png", 150, [8, 5], lay_mau(), "loai_nut_giao",
+                               "Loai nut giao")
+    tep = bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
+    assert tep.is_file()
 
 # =====================================================================
 # BieuDoNhietGioTuan

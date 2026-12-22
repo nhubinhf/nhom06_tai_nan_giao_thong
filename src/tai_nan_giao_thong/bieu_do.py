@@ -472,7 +472,3 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """
     bo_ve = BoVeBieuDo.tu_cau_hinh(CauHinh.mac_dinh())
     return bo_ve.ve(df, thu_muc_ra)
-
-
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    pass
