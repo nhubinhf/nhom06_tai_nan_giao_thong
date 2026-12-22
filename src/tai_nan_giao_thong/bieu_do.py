@@ -302,6 +302,78 @@ class BieuDoCotChong(BieuDoYeuTo):
             loc="left"
         )
 
-        
+class BieuDoKetLuan(BieuDo):
+    """Moi yeu to mot hang: thanh noi nhom thap nhat voi cao nhat, ghi to do chenh lech.
+
+    Thanh cang dai, yeu to cang lam muc tap trung gio cao diem thay doi nhieu.
+
+    Tham so:
+        ten_tep, dpi, kich_thuoc, mau: giong BieuDo.
+        cac_nhan: tu dien ten yeu to -> ten hien tren hinh.
+    """
+
+    BANG_CAN = "b2"
+
+    def __init__(self, ten_tep: str, dpi: int, kich_thuoc: list[float], mau: dict | None,
+                 cac_nhan: dict[str, str]) -> None:
+        super().__init__(ten_tep, dpi, kich_thuoc, mau)
+        self._cac_nhan = dict(cac_nhan)
+
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve thanh noi cho cac yeu to, yeu to chenh nhieu nhat o tren cung.
+
+        Tham so:
+            ax: o ve.
+            du_lieu: bang b2.
+        Tra ve:
+            None.
+        """
+        mau = self._mau
+        trong = du_lieu[du_lieu["trong_xep_hang"]]
+        cao = trong.groupby("yeu_to")["ty_le_cao_diem"].max()
+        thap = trong.groupby("yeu_to")["ty_le_cao_diem"].min()
+        chenh = (cao - thap).sort_values()  # tang dan -> yeu to chenh nhieu nhat ve o tren
+        cac_yeu_to = list(chenh.index)
+        mau_hang = [mau["nhat"], mau["phu"], mau["chinh"]]  # hang 3, 2, 1
+
+        for i in range(len(cac_yeu_to)):
+            ten = cac_yeu_to[i]
+            m = mau_hang[i % 3]
+            la_dau = i == len(cac_yeu_to) - 1   # hang tren cung = chenh nhieu nhat
+            nhom = trong[trong["yeu_to"] == ten]
+            ax.plot([thap[ten], cao[ten]], [i, i], color=m, linewidth=14, alpha=0.3,
+                    solid_capstyle="round")
+            ax.scatter(nhom["ty_le_cao_diem"], [i] * len(nhom), s=70, color=mau["nen"],
+                       edgecolor=m, linewidth=2, zorder=3)
+            vien = mau["nhan_manh"] if la_dau else mau["nen"]
+            ax.scatter([thap[ten], cao[ten]], [i, i], s=220, color=m, edgecolor=vien,
+                       linewidth=2.5, zorder=4)
+            ten_cao = nhom.loc[nhom["ty_le_cao_diem"].idxmax(), "nhom"]
+            ten_thap = nhom.loc[nhom["ty_le_cao_diem"].idxmin(), "nhom"]
+            ax.annotate(f"{ten_cao}\n{cao[ten]:.1f}%", (cao[ten], i), xytext=(0, 16),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=9)
+            ax.annotate(f"{ten_thap}\n{thap[ten]:.1f}%", (thap[ten], i), xytext=(0, -16),
+                        textcoords="offset points", ha="center", va="top", fontsize=9)
+            # so chenh lech ghi to ben phai; yeu to dung dau to mau nhan manh
+            mau_so = mau["nhan_manh"] if la_dau else m
+            ax.annotate(f"{chenh[ten]:.1f}", (1.01, i), xycoords=("axes fraction", "data"),
+                        va="center", ha="left", fontsize=24, fontweight="bold", color=mau_so)
+
+        ty_le_chung = tinh_ty_le_chung(trong)
+        ax.axvline(ty_le_chung, color=mau["nhan_manh"], linestyle=":", linewidth=1.5,
+                   label=f"Ty le chung {ty_le_chung:.1f}%")
+        ax.legend(loc="lower right", frameon=False, fontsize=9)
+        ax.set_yticks(range(len(cac_yeu_to)),
+                      labels=[self._cac_nhan.get(ten, ten) for ten in cac_yeu_to],
+                      fontweight="bold")
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        truc_tu = int(thap.min()) - 4
+        ax.set_xlim(truc_tu, cao.max() + 3)
+        ax.set_ylim(-0.8, len(cac_yeu_to) - 0.2)
+        ax.set_xlabel(f"Ty le thuong vong roi vao gio cao diem (%) - truc bat dau tu {truc_tu}%")
+        ax.set_title("H5. Ket luan: yeu to nao lam muc tap trung gio cao diem thay doi nhieu nhat?"
+                     "\n(so ben phai = chenh lech giua nhom cao nhat va thap nhat, diem %)",
+                     fontweight="bold", loc="left")     
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     pass
