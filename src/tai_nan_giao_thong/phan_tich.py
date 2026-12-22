@@ -520,3 +520,108 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     return bo_phan_tich.tra_loi_cau_hoi(df)
 
 
+class BoGhiKetQua:
+    """Gom so lieu cua ca chuong trinh va ghi ket_qua/tom_tat.json.
+
+    Tham so:
+        cau_hinh: cau hinh dang dung.
+    """
+
+    CAC_KHOA = ["nhom", "thanh_vien", "cau_hoi", "nguon_du_lieu", "so_dong_tho",
+                "so_dong_sach", "thong_ke_lam_sach", "ket_qua", "hinh", "bang", "seed",
+                "phien_ban_python", "thoi_gian_chay_giay"]
+
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        self._cau_hinh = cau_hinh
+        self._log = logging.getLogger(f"{__name__}.{type(self).__name__}")
+
+    def duong_dan_tuong_doi(self, tep: Path) -> str:
+        """Doi duong dan tuyet doi thanh duong dan tinh tu thu muc goc, dung dau "/".
+
+        Tham so:
+            tep: duong dan tuyet doi.
+        Tra ve:
+            Chuoi duong dan tuong doi.
+        """
+        return tep.relative_to(self._cau_hinh.thu_muc_goc).as_posix()
+
+    def liet_ke_nguon(self) -> list[dict[str, str]]:
+        """Liet ke cac nguon du lieu tu khoi nguon cua cau hinh.
+
+        Tra ve:
+            Danh sach tu dien {"ten", "loai", "duong_dan"}.
+        Ngoai le:
+            CauHinhError: khi khoi nguon khong phai tu dien.
+        """
+        nguon = self._cau_hinh.lay("nguon")
+        if not isinstance(nguon, dict):
+            raise CauHinhError("Khoi nguon trong tep cau hinh phai la tu dien")
+        danh_sach = []
+        for nam in nguon["cac_nam"]:
+            for loai_bang in ["va_cham", "nan_nhan"]:
+                mo_ta = nguon[loai_bang]
+                danh_sach.append({"ten": mo_ta["ten"].format(nam=nam), "loai": mo_ta["loai"],
+                                  "duong_dan": mo_ta["duong_dan"].format(nam=nam)})
+        bang_tra = nguon["bang_tra"]
+        danh_sach.append({"ten": bang_tra["ten"], "loai": bang_tra["loai"],
+                          "duong_dan": bang_tra["duong_dan"]})
+        return danh_sach
+
+    def tao_noi_dung(self, so_lieu_lam_sach: dict, ket_qua: dict, cac_hinh: list[Path],
+                     cac_bang: list[Path], thoi_gian: float) -> dict[str, object]:
+        """Gom du 13 khoa cua tom_tat.json.
+
+        Tham so:
+            so_lieu_lam_sach: noi dung data/processed/thong_ke_lam_sach.json.
+            ket_qua: tu dien tra ve tu tra_loi_cau_hoi.
+            cac_hinh: duong dan cac tep png.
+            cac_bang: duong dan cac tep csv.
+            thoi_gian: so giay chay ca chuong trinh.
+        Tra ve:
+            Tu dien dung thu tu khoa de bai yeu cau.
+        """
+        du_an = self._cau_hinh.lay("du_an")
+        if not isinstance(du_an, dict):
+            raise CauHinhError("Khoi du_an trong tep cau hinh phai la tu dien")
+
+        hinh = [self.duong_dan_tuong_doi(tep) for tep in cac_hinh]
+        bang = [self.duong_dan_tuong_doi(tep) for tep in cac_bang]
+        return {
+            "nhom": du_an["nhom"],
+            "thanh_vien": du_an["thanh_vien"],
+            "cau_hoi": du_an["cau_hoi"],
+            "nguon_du_lieu": self.liet_ke_nguon(),
+            "so_dong_tho": so_lieu_lam_sach["so_dong_tho"],
+            "so_dong_sach": so_lieu_lam_sach["so_dong_sach"],
+            "thong_ke_lam_sach": so_lieu_lam_sach["thong_ke_lam_sach"],
+            "ket_qua": ket_qua,
+            "hinh": hinh,
+            "bang": bang,
+            "seed": self._cau_hinh.seed,
+            "phien_ban_python": platform.python_version(),
+            "thoi_gian_chay_giay": round(thoi_gian, 1),
+        }
+
+    def ghi(self, noi_dung: dict[str, object]) -> Path:
+        """Ghi tom_tat.json, ma hoa UTF-8.
+
+        Tham so:
+            noi_dung: tu dien tra ve tu tao_noi_dung.
+        Tra ve:
+            Duong dan tep tom_tat.json.
+        Ngoai le:
+            LoiDuLieu: khi noi dung thieu khoa bat buoc.
+        """
+        khoa_thieu = []
+        for khoa in self.CAC_KHOA:
+            if khoa not in noi_dung:
+                khoa_thieu.append(khoa)
+        if khoa_thieu:
+            raise LoiDuLieu(f"tom_tat.json thieu khoa: {', '.join(khoa_thieu)}")
+
+        tep = self._cau_hinh.duong_dan("tom_tat")
+        tep.parent.mkdir(parents=True, exist_ok=True)
+        with open(tep, "w", encoding="utf-8") as tep_ra:
+            json.dump(noi_dung, tep_ra, ensure_ascii=False, indent=2)
+        self._log.info(f"Ghi {self.duong_dan_tuong_doi(tep)} ({len(noi_dung)} khoa)")
+        return tep
