@@ -233,6 +233,9 @@ class BieuDoCotChong(BieuDoYeuTo):
         Tham so:
             ax: o ve.
             du_lieu: bang b2.
+
+        Tra ve:
+            None.
         """
         mau = self._mau
         bang = self.lay_bang(du_lieu)
