@@ -1,21 +1,12 @@
 """Kiem thu khau nap: nap_du_lieu, NguonBangTraMaExcel, NguonDuLieu va CauHinh."""
 
-import sys
 import shutil
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-
-SRC = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC))
-
-from tai_nan_giao_thong import nap_du_lieu
-from tai_nan_giao_thong.cau_hinh import CauHinh
-from tai_nan_giao_thong.lop_co_so import CauHinhError, LoiDuLieu, ThieuCotError
-from tai_nan_giao_thong.nap import NguonBangTraMaExcel
-
+THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 TEP_VA_CHAM = "dft-road-casualty-statistics-collision-{nam}.csv"
 TEP_NAN_NHAN = "dft-road-casualty-statistics-casualty-{nam}.csv"
@@ -24,6 +15,7 @@ TEP_NAN_NHAN = "dft-road-casualty-statistics-casualty-{nam}.csv"
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
     """Moi kiem thu dung cau_hinh_mau.yaml, khong doc data/."""
+    monkeypatch.syspath_prepend(str(THU_MUC_SRC))
     tep = THU_MUC_MAU / "cau_hinh_mau.yaml"
     monkeypatch.setenv("STATS19_CAU_HINH", str(tep))
     return tep
@@ -54,6 +46,9 @@ def dem_dong_mau(mau_tep: str) -> int:
 
 
 def test_nap_du_lieu_binh_thuong() -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+
     bang = nap_du_lieu(THU_MUC_MAU)
     cau_hinh = CauHinh.mac_dinh()
     so_cot = (len(cau_hinh.lay("nguon.va_cham.cot")) + len(cau_hinh.lay("nguon.nan_nhan.cot"))
@@ -65,6 +60,8 @@ def test_nap_du_lieu_binh_thuong() -> None:
 
 
 def test_nap_du_lieu_giu_chuoi_tho() -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+
     bang = nap_du_lieu(THU_MUC_MAU)
     assert all(pd.api.types.is_string_dtype(bang[cot]) for cot in bang.columns)
     assert (bang["location_easting_osgr"] == "").any()  # o toa do trong van la chuoi rong
@@ -72,6 +69,9 @@ def test_nap_du_lieu_giu_chuoi_tho() -> None:
 
 
 def test_nap_du_lieu_bang_rong(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     tep = ban_sao_mau / TEP_NAN_NHAN.format(nam=2024)
     doc_tho(tep).head(0).to_csv(tep, index=False)
     with pytest.raises(LoiDuLieu, match="bang rong"):
@@ -79,6 +79,9 @@ def test_nap_du_lieu_bang_rong(ban_sao_mau: Path) -> None:
 
 
 def test_nap_du_lieu_thieu_cot(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import ThieuCotError
+
     tep = ban_sao_mau / TEP_NAN_NHAN.format(nam=2023)
     doc_tho(tep).drop(columns="casualty_type").to_csv(tep, index=False)
     with pytest.raises(ThieuCotError) as loi:
@@ -88,6 +91,9 @@ def test_nap_du_lieu_thieu_cot(ban_sao_mau: Path) -> None:
 
 
 def test_nap_du_lieu_cot_toan_thieu(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     tep = ban_sao_mau / TEP_VA_CHAM.format(nam=2023)
     bang = doc_tho(tep)
     bang["collision_index"] = ""
@@ -97,17 +103,25 @@ def test_nap_du_lieu_cot_toan_thieu(ban_sao_mau: Path) -> None:
 
 
 def test_nap_du_lieu_thieu_tep(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     (ban_sao_mau / TEP_VA_CHAM.format(nam=2024)).unlink()
     with pytest.raises(LoiDuLieu, match="khong tim thay tep"):
         nap_du_lieu(ban_sao_mau)
 
 
 def test_nap_du_lieu_thu_muc_khong_ton_tai(tmp_path: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     with pytest.raises(LoiDuLieu, match="thu muc"):
         nap_du_lieu(tmp_path / "khong_co")
 
 
 def test_nap_du_lieu_loai_mo_coi(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+
     tep = ban_sao_mau / TEP_NAN_NHAN.format(nam=2023)
     bang = doc_tho(tep)
     dong_mo_coi = bang.head(1).assign(collision_index="2023KHONGCO0001")
@@ -118,6 +132,9 @@ def test_nap_du_lieu_loai_mo_coi(ban_sao_mau: Path) -> None:
 
 
 def test_nap_du_lieu_khoa_trung(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     tep = ban_sao_mau / TEP_VA_CHAM.format(nam=2024)
     bang = doc_tho(tep)
     pd.concat([bang, bang.head(1)]).to_csv(tep, index=False)
@@ -126,6 +143,8 @@ def test_nap_du_lieu_khoa_trung(ban_sao_mau: Path) -> None:
 
 
 def test_nap_du_lieu_khong_ghi_tep(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong import nap_du_lieu
+
     truoc = sorted((tep.name, tep.stat().st_mtime_ns) for tep in ban_sao_mau.iterdir())
     nap_du_lieu(ban_sao_mau)
     sau = sorted((tep.name, tep.stat().st_mtime_ns) for tep in ban_sao_mau.iterdir())
@@ -133,6 +152,9 @@ def test_nap_du_lieu_khong_ghi_tep(ban_sao_mau: Path) -> None:
 
 
 def test_nguon_bang_tra_ma_excel_binh_thuong() -> None:
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.nap import NguonBangTraMaExcel
+
     sheet_ma, sheet_chuyen_doi = NguonBangTraMaExcel.tu_cau_hinh(CauHinh.mac_dinh())
     ma = sheet_ma.doc()
     assert set(ma["truong"]) == {"casualty_type", "road_type", "junction_detail"}
@@ -143,6 +165,9 @@ def test_nguon_bang_tra_ma_excel_binh_thuong() -> None:
 
 
 def test_nguon_bang_tra_ma_excel_thieu_sheet(ban_sao_mau: Path) -> None:
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+    from tai_nan_giao_thong.nap import NguonBangTraMaExcel
+
     nguon = NguonBangTraMaExcel("thu", ban_sao_mau / "bang_tra_ma_mau.xlsx", "khong_co",
                                 {"table": "bang"}, "bang", ["casualty"])
     with pytest.raises(LoiDuLieu, match="khong_co"):
@@ -150,8 +175,10 @@ def test_nguon_bang_tra_ma_excel_thieu_sheet(ban_sao_mau: Path) -> None:
 
 
 def test_cau_hinh_thieu_khoi(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.lop_co_so import CauHinhError
+
     tep = tmp_path / "cau_hinh.yaml"
     tep.write_text("seed: 1\n", encoding="utf-8")
     with pytest.raises(CauHinhError, match="thieu khoi"):
         CauHinh.tu_tep(tep)
-        
