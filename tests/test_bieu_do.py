@@ -128,6 +128,16 @@ def test_bieu_do_nhiet_gio_tuan_bang_rong(tmp_path: Path) -> None:
     assert plt.get_fignums() == []
 
 
+def test_bieu_do_cot_chong_luu_png(tmp_path: Path) -> None:
+    bieu_do = BieuDoCotChong(
+        "h4_thu.png", 150, [10, 6], lay_mau(), "loai_duong", "Loai duong"
+    )
+
+    tep = bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
+
+    anh = plt.imread(tep)
+    assert anh.shape[:2] == (900, 1500)
+
 # ============================================================
 # MUC 3 - BieuDoQueKeo (H2)
 # ============================================================
@@ -171,17 +181,3 @@ def test_bieu_do_ket_luan_bang_rong(tmp_path: Path) -> None:
         bieu_do.luu(pd.DataFrame(), tmp_path)
 
 
-# ============================================================
-# MUC 4 - BieuDoCotChong (H4)
-# Nguoi viet: Khanh An
-# ============================================================
-
-def test_bieu_do_cot_chong_luu_png(tmp_path: Path) -> None:
-    bieu_do = BieuDoCotChong(
-        "h4_thu.png", 150, [10, 6], lay_mau(), "loai_duong", "Loai duong"
-    )
-
-    tep = bieu_do.luu(tinh_bang_mau()["b2"], tmp_path)
-
-    anh = plt.imread(tep)
-    assert anh.shape[:2] == (900, 1500)
