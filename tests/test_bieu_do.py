@@ -1,31 +1,16 @@
-import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC))
-
-from tai_nan_giao_thong import ve_bieu_do
-from tai_nan_giao_thong.bieu_do import (
-    BieuDoCotChong,
-    BieuDoCotDamNhat,
-    BieuDoKetLuan,
-    BieuDoNhietGioTuan,
-    BieuDoQueKeo,
-)
-from tai_nan_giao_thong.cau_hinh import CauHinh
-from tai_nan_giao_thong.lop_co_so import BieuDo, LoiDuLieu
-from tai_nan_giao_thong.phan_tich import BoPhanTich
-
-
+THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
 
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.syspath_prepend(str(THU_MUC_SRC))
     tep = THU_MUC_MAU / "cau_hinh_mau.yaml"
     monkeypatch.setenv("STATS19_CAU_HINH", str(tep))
     return tep
@@ -36,6 +21,9 @@ def doc_bang_sach_mau() -> pd.DataFrame:
 
 
 def tinh_bang_mau() -> dict[str, pd.DataFrame]:
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+    from tai_nan_giao_thong.phan_tich import BoPhanTich
+
     return BoPhanTich.tu_cau_hinh(
         CauHinh.mac_dinh()
     ).tinh_cac_bang(doc_bang_sach_mau())
@@ -43,6 +31,8 @@ def tinh_bang_mau() -> dict[str, pd.DataFrame]:
 
 def lay_mau() -> dict:
     """Bang mau tong lanh trong cau_hinh_mau.yaml."""
+    from tai_nan_giao_thong.cau_hinh import CauHinh
+
     return CauHinh.mac_dinh().lay("bieu_do.mau")
 
 
@@ -52,6 +42,8 @@ def lay_mau() -> dict:
 # ============================================================
 
 def test_ve_bieu_do_tra_ve_du_tep(tmp_path: Path) -> None:
+    from tai_nan_giao_thong import ve_bieu_do
+
     cac_tep = ve_bieu_do(doc_bang_sach_mau(), tmp_path)
 
     assert [tep.name for tep in cac_tep] == [
@@ -68,6 +60,9 @@ def test_ve_bieu_do_tra_ve_du_tep(tmp_path: Path) -> None:
 
 
 def test_ve_bieu_do_bang_rong(tmp_path: Path) -> None:
+    from tai_nan_giao_thong import ve_bieu_do
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bang_rong = doc_bang_sach_mau().head(0)
 
     with pytest.raises(LoiDuLieu):
@@ -77,6 +72,8 @@ def test_ve_bieu_do_bang_rong(tmp_path: Path) -> None:
 
 
 def test_bieu_do_thieu_ve() -> None:
+    from tai_nan_giao_thong.lop_co_so import BieuDo
+
     class BieuDoChuaVe(BieuDo):
         BANG_CAN = "b1"
 
@@ -85,6 +82,8 @@ def test_bieu_do_thieu_ve() -> None:
 
 
 def test_bieu_do_cot_dam_nhat_luu_png(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoCotDamNhat
+
     bieu_do = BieuDoCotDamNhat(
         "h3_thu.png",
         150,
@@ -105,6 +104,8 @@ def test_bieu_do_cot_dam_nhat_luu_png(tmp_path: Path) -> None:
 # ============================================================
 
 def test_bieu_do_nhiet_gio_tuan_dung_150_dpi(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoNhietGioTuan
+
     bieu_do = BieuDoNhietGioTuan("h1_thu.png", 150, [10, 6])
 
     tep = bieu_do.luu(tinh_bang_mau()["b1"], tmp_path)
@@ -119,6 +120,9 @@ def test_bieu_do_nhiet_gio_tuan_dung_150_dpi(tmp_path: Path) -> None:
 
 
 def test_bieu_do_nhiet_gio_tuan_bang_rong(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoNhietGioTuan
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bieu_do = BieuDoNhietGioTuan("h1_thu.png", 150, [10, 6])
 
     with pytest.raises(LoiDuLieu):
@@ -129,6 +133,8 @@ def test_bieu_do_nhiet_gio_tuan_bang_rong(tmp_path: Path) -> None:
 
 
 def test_bieu_do_cot_chong_luu_png(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoCotChong
+
     bieu_do = BieuDoCotChong(
         "h4_thu.png", 150, [10, 6], lay_mau(), "loai_duong", "Loai duong"
     )
@@ -143,6 +149,8 @@ def test_bieu_do_cot_chong_luu_png(tmp_path: Path) -> None:
 # ============================================================
 
 def test_bieu_do_que_keo_luu_png(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoQueKeo
+
     bieu_do = BieuDoQueKeo(
         "h2_thu.png", 150, [8, 5], lay_mau(), "nhom_nguoi", "Nhom nguoi"
     )
@@ -154,6 +162,9 @@ def test_bieu_do_que_keo_luu_png(tmp_path: Path) -> None:
 
 
 def test_bieu_do_que_keo_sai_yeu_to(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoQueKeo
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bieu_do = BieuDoQueKeo(
         "h2_thu.png", 150, [8, 5], lay_mau(), "khong_co", "Khong co"
     )
@@ -163,6 +174,8 @@ def test_bieu_do_que_keo_sai_yeu_to(tmp_path: Path) -> None:
 
     assert plt.get_fignums() == []
 def test_bieu_do_ket_luan_luu_png(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoKetLuan
+
     cac_nhan = {
         "nhom_nguoi": "Nhom nguoi",
         "loai_duong": "Loai duong",
@@ -176,8 +189,10 @@ def test_bieu_do_ket_luan_luu_png(tmp_path: Path) -> None:
 
 
 def test_bieu_do_ket_luan_bang_rong(tmp_path: Path) -> None:
+    from tai_nan_giao_thong.bieu_do import BieuDoKetLuan
+    from tai_nan_giao_thong.lop_co_so import LoiDuLieu
+
     bieu_do = BieuDoKetLuan("h5_thu.png", 150, [10, 6], lay_mau(), {})
     with pytest.raises(LoiDuLieu):
         bieu_do.luu(pd.DataFrame(), tmp_path)
-
 
