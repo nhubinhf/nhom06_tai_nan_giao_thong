@@ -374,6 +374,105 @@ class BieuDoKetLuan(BieuDo):
         ax.set_xlabel(f"Ty le thuong vong roi vao gio cao diem (%) - truc bat dau tu {truc_tu}%")
         ax.set_title("H5. Ket luan: yeu to nao lam muc tap trung gio cao diem thay doi nhieu nhat?"
                      "\n(so ben phai = chenh lech giua nhom cao nhat va thap nhat, diem %)",
-                     fontweight="bold", loc="left")     
+                     fontweight="bold", loc="left")
+
+
+class BoVeBieuDo:
+    """Tinh cac bang ket qua roi ve lan luot moi bieu do.
+
+    Tham so:
+        phan_tich: doi tuong BoPhanTich, dung de tinh b1, b2.
+        cac_bieu_do: danh sach bieu do, ve theo thu tu.
+    """
+
+    def __init__(self, phan_tich: BoPhanTich, cac_bieu_do: list[BieuDo]) -> None:
+        self._phan_tich = phan_tich
+        self._cac_bieu_do = list(cac_bieu_do)
+        self._log = logging.getLogger(f"{__name__}.{type(self).__name__}")
+
+    @classmethod
+    def tu_cau_hinh(cls, cau_hinh: CauHinh) -> "BoVeBieuDo":
+        """Dung 5 bieu do theo khoi bieu_do va phan_tich.yeu_to cua cau hinh.
+
+        Tham so:
+            cau_hinh: cau hinh dang dung.
+        Tra ve:
+            Doi tuong BoVeBieuDo.
+        Ngoai le:
+            CauHinhError: khi khoi bieu_do hoac phan_tich.yeu_to sai kieu.
+        """
+        quy_tac = cau_hinh.lay("bieu_do")
+        yeu_to = cau_hinh.lay("phan_tich.yeu_to")
+        if not isinstance(quy_tac, dict) or not isinstance(yeu_to, dict):
+            raise CauHinhError("Khoi bieu_do va phan_tich.yeu_to phai la tu dien")
+
+        dpi = quy_tac["dpi"]
+        kich_thuoc = quy_tac["kich_thuoc"]
+        tep = quy_tac["tep"]
+        mau = quy_tac["mau"]
+        theo_hinh = quy_tac["yeu_to_theo_hinh"]
+
+        cac_nhan = {}
+        for ten in yeu_to:
+            cac_nhan[ten] = yeu_to[ten].get("nhan", ten)
+
+        cac_bieu_do: list[BieuDo] = [BieuDoNhietGioTuan(tep["h1"], dpi, kich_thuoc)]
+        cac_lop = {"h2": BieuDoQueKeo, "h3": BieuDoCotDamNhat, "h4": BieuDoCotChong}
+        for ten_hinh in ["h2", "h3", "h4"]:
+            ten_yeu_to = theo_hinh[ten_hinh]
+            if ten_yeu_to not in yeu_to:
+                raise CauHinhError(f"bieu_do.yeu_to_theo_hinh.{ten_hinh} = {ten_yeu_to} "
+                                   "khong co trong phan_tich.yeu_to")
+            lop = cac_lop[ten_hinh]
+            cac_bieu_do.append(lop(tep[ten_hinh], dpi, kich_thuoc, mau, ten_yeu_to,
+                                   cac_nhan[ten_yeu_to]))
+        cac_bieu_do.append(BieuDoKetLuan(tep["h5"], dpi, kich_thuoc, mau, cac_nhan))
+
+        return cls(BoPhanTich.tu_cau_hinh(cau_hinh), cac_bieu_do)
+
+    def ve(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Ve tat ca bieu do vao thu_muc_ra.
+
+        Tham so:
+            df: bang du lieu da lam sach.
+            thu_muc_ra: thu muc luu tep png.
+        Tra ve:
+            Danh sach duong dan cac tep png, theo thu tu h1 den h5.
+        Ngoai le:
+            ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
+        """
+        cac_bang = self._phan_tich.tinh_cac_bang(df)
+        cac_tep = []
+        for bieu_do in self._cac_bieu_do:
+            bang = cac_bang[bieu_do.BANG_CAN]
+            cac_tep.append(bieu_do.luu(bang, thu_muc_ra))
+        self._log.info(f"Ve xong {len(cac_tep)} bieu do vao {Path(thu_muc_ra).name}/")
+        return cac_tep
+
+    def __len__(self) -> int:
+        """So bieu do se ve."""
+        return len(self._cac_bieu_do)
+
+    def __repr__(self) -> str:
+        cac_tep = [bieu_do.ten_tep for bieu_do in self._cac_bieu_do]
+        return f"BoVeBieuDo(cac_bieu_do={cac_tep})"
+
+
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Ve cac bieu do ket qua va luu thanh tep png trong thu_muc_ra.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+        thu_muc_ra: thu muc luu tep png.
+    Tra ve:
+        Danh sach duong dan cac tep png da luu.
+    Ngoai le:
+        ThieuCotError: khi df thieu cot can dung.
+        LoiDuLieu: khi df rong hoac cot thu / gio toan gia tri thieu.
+    """
+    bo_ve = BoVeBieuDo.tu_cau_hinh(CauHinh.mac_dinh())
+    return bo_ve.ve(df, thu_muc_ra)
+
+
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     pass
