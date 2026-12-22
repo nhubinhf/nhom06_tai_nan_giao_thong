@@ -1,3 +1,5 @@
+"""Kiem thu khau phan tich"""
+
 import sys
 from pathlib import Path
 
@@ -34,6 +36,27 @@ def quy_tac_phan_tich() -> dict:
     assert isinstance(quy_tac, dict)
     return quy_tac
 
+
+# =====================================================================
+# MUC 1 - Test chung cho ham tong_hop (thuong + ca bien)
+# =====================================================================
+def test_tong_hop_binh_thuong() -> None:
+    ket_qua = tong_hop(doc_bang_sach_mau(), ["nhom_nguoi"])
+    dong_o_to = ket_qua[ket_qua["nhom_nguoi"] == "O to"].iloc[0]
+    assert dong_o_to["so_thuong_vong"] == 8
+    assert dong_o_to["ty_le_cao_diem"] == 50.0
+    assert ket_qua["so_thuong_vong"].sum() == 20
+
+
+def test_tong_hop_thieu_cot() -> None:
+    with pytest.raises(ThieuCotError):
+        tong_hop(doc_bang_sach_mau(), ["cot_khong_co"])
+
+
+def test_tong_hop_bang_rong() -> None:
+    bang_rong = doc_bang_sach_mau().head(0)
+    with pytest.raises(LoiDuLieu):
+        tong_hop(bang_rong, ["nhom_nguoi"])
 
 # =====================================================================
 # MUC 2 - MaTranGioTuan
