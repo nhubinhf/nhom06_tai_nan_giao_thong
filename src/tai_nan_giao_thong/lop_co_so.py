@@ -220,7 +220,8 @@ class BieuDo(ABC):
         """
         if du_lieu.empty:
             raise LoiDuLieu(f"Khong ve duoc {self._ten_tep}: bang du lieu rong")
-
+        
+        plt.switch_backend("Agg")  # chi luu ra tep, khong mo cua so
         with plt.rc_context(self.tao_kieu()):
             fig, ax = plt.subplots(figsize=self._kich_thuoc)
             try:
