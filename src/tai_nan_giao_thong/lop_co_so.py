@@ -128,11 +128,11 @@ class BuocLamSach(ABC):
         self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
     
     @property
-    def ten(self):
+    def ten(self) -> str:
         """Tra ve ten cua buoc do."""
         return self._ten
     
-    def thong_ke(self):
+    def thong_ke(self) -> dict[str, int]:
         """Tra ve ban sao dictionary thong ke so o hoac so dong da xu ly voi lan chay gan nhat."""
         return dict(self._thong_ke)
     
@@ -152,7 +152,7 @@ class BuocLamSach(ABC):
             LoiDuLieu: khi bang do khong the xu ly duoc.
         """
     
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"{type(self).__name__} (ten = {self._ten!r})"
 
 # =====================================================================
