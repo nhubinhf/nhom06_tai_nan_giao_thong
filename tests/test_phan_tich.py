@@ -7,9 +7,10 @@ import pytest
 SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 
+from tai_nan_giao_thong import tong_hop, tra_loi_cau_hoi
 from tai_nan_giao_thong.cau_hinh import CauHinh
-from tai_nan_giao_thong.lop_co_so import ThieuCotError
-from tai_nan_giao_thong.phan_tich import MaTranGioTuan
+from tai_nan_giao_thong.lop_co_so import LoiDuLieu, ThieuCotError
+from tai_nan_giao_thong.phan_tich import BoGhiKetQua, BoSoSanhYeuTo, MaTranGioTuan
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -36,9 +37,8 @@ def quy_tac_phan_tich() -> dict:
 
 # =====================================================================
 # MUC 2 - MaTranGioTuan
-# Nguoi viet: Khanh An | Buoc 6 (kiem cho code buoc 2)
+# Nguoi viet : Khanh An
 # =====================================================================
-
 def test_ma_tran_gio_tuan_tong_bang_so_dong() -> None:
     lop = MaTranGioTuan(quy_tac_phan_tich())
     bang = doc_bang_sach_mau()
@@ -71,6 +71,12 @@ def test_ma_tran_gio_tuan_thieu_cot_thoi_gian(
 
     with pytest.raises(ThieuCotError):
         lop.tinh(bang)
+
+
+#=====================================================================
+# MUC 3 - BoSoSanhYeuTo
+# Nguoi viet: Chi Mai
+# =====================================================================
 def test_bo_so_sanh_yeu_to_bo_nhom_nho() -> None:
     b2 = BoSoSanhYeuTo(quy_tac_phan_tich()).so_sanh(doc_bang_sach_mau())
     duong = b2[b2["yeu_to"] == "loai_duong"].set_index("nhom")
@@ -87,3 +93,35 @@ def test_bo_so_sanh_yeu_to_xep_hang_du_ba() -> None:
     assert b3["yeu_to"].tolist() == ["nhom_nguoi", "loai_duong", "loai_nut_giao"]
     assert b3["chenh_lech"].tolist() == [58.3, 36.7, 25.0]
     assert b3["hang"].tolist() == [1, 2, 3]
+
+
+#=====================================================================
+# MUC 4 - tra_loi_cau_hoi va BoGhiKetQua
+# Nguoi viet: Binh
+# =====================================================================
+def test_tra_loi_cau_hoi_du_khoa() -> None:
+    ket_qua = tra_loi_cau_hoi(doc_bang_sach_mau())
+    assert len(ket_qua) >= 3
+    assert ket_qua["ty_le_thuong_vong_gio_cao_diem"] == 55.0
+    assert ket_qua["ty_le_thoi_gian_gio_cao_diem"] == 20.8
+    assert ket_qua["o_gio_dong_nhat"] == "Thu Hai 17h"
+    assert ket_qua["yeu_to_thay_doi_nhieu_nhat"] == "nhom_nguoi"
+    assert ket_qua["chenh_lech_lon_nhat_diem_phan_tram"] == 58.3
+
+
+def test_tra_loi_cau_hoi_cot_toan_thieu() -> None:
+    bang = doc_bang_sach_mau()
+    bang["gio"] = pd.NA
+    with pytest.raises(LoiDuLieu):
+        tra_loi_cau_hoi(bang)
+
+
+def test_bo_ghi_ket_qua_du_13_khoa(tmp_path: Path) -> None:
+    bo_ghi = BoGhiKetQua(CauHinh.mac_dinh())
+    so_lieu = {"so_dong_tho": 6, "so_dong_sach": 5,
+               "thong_ke_lam_sach": {"gia_tri_thieu": 10, "ban_ghi_trung": 1,
+                                     "kieu_sai": 3, "danh_muc_chuan_hoa": 1}}
+    noi_dung = bo_ghi.tao_noi_dung(so_lieu, {"a": 1, "b": 2, "c": 3}, [], [], 1.234)
+    assert list(noi_dung) == BoGhiKetQua.CAC_KHOA
+    assert noi_dung["thoi_gian_chay_giay"] == 1.2
+    assert noi_dung["nguon_du_lieu"][0]["loai"] == "csv"
