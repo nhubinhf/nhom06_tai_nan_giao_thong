@@ -12,6 +12,10 @@ TEP_VA_CHAM = "dft-road-casualty-statistics-collision-{nam}.csv"
 TEP_NAN_NHAN = "dft-road-casualty-statistics-casualty-{nam}.csv"
 
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: kiem thu nap_du_lieu, NguonBangTraMaExcel va CauHinh
+# =====================================================================
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
     """Moi kiem thu dung cau_hinh_mau.yaml, khong doc data/."""

@@ -9,6 +9,10 @@ THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: ham dung chung cho cac kiem thu lam sach
+# =====================================================================
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
     """Moi kiem thu dung cau_hinh_mau.yaml, khong doc data/."""
@@ -32,10 +36,11 @@ def quy_tac_lam_sach() -> dict:
     assert isinstance(quy_tac, dict)
     return quy_tac
 
-# ===================================================
-# Test chung cho ham lam_sach va thong_ke_lam_sach
-# ===================================================
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: kiem thu lam_sach va thong_ke_lam_sach
+# =====================================================================
 def test_lam_sach_bang_rong() -> None:
     from tai_nan_giao_thong import lam_sach
     from tai_nan_giao_thong.lop_co_so import LoiDuLieu
@@ -72,10 +77,11 @@ def test_lam_sach_khi_goi_hai_lan_thi_ket_qua_giong_nhau() -> None:
 
 
 def test_thong_ke_lam_sach_bat_bien() -> None:
+    # Cac so dem tay tren bang mau:
     #   ban_ghi_trung = 1 dong (MAU0002)
     #   danh_muc_chuan_hoa = 1 o (junction_detail cua MAU0003)
     #   kieu_sai = 3 o (date 31/02 cua 2 dong MAU0004 + time 25:99 cua MAU0005)
-    #   # gia_tri_thieu = 10 o (MAU0003: 1, MAU0004: 8, MAU0005: 1)
+    #   gia_tri_thieu = 10 o (MAU0003: 1, MAU0004: 8, MAU0005: 1)
     from tai_nan_giao_thong import lam_sach, thong_ke_lam_sach
 
     truoc = doc_bang_mau()
@@ -93,11 +99,10 @@ def test_thong_ke_lam_sach_du_bon_khoa() -> None:
 
     bang = nap_du_lieu(THU_MUC_MAU)
     thong_ke = thong_ke_lam_sach(bang, lam_sach(bang))
-    assert list(thong_ke) == ["gia_tri_thieu", 
-                              "ban_ghi_trung", 
+    assert list(thong_ke) == ["gia_tri_thieu",
+                              "ban_ghi_trung",
                               "kieu_sai",
-                              "danh_muc_chuan_hoa"
-                            ]
+                              "danh_muc_chuan_hoa"]
     for gia_tri in thong_ke.values():
         assert isinstance(gia_tri, int)
 
@@ -111,22 +116,23 @@ def test_thong_ke_lam_sach_bang_rong() -> None:
         thong_ke_lam_sach(bang_rong, bang_rong)
 
 
-# ===================================================
-# KIEM TRA KET QUA CUA HAM noi_danh_sach
-# ===================================================
-
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: kiem thu noi_danh_sach
+# =====================================================================
 def test_noi_danh_sach_sap_xep_va_giu_ma_trung() -> None:
     """Kiem tra danh sach ma duoc sap xep va giu lai ma trung."""
     from tai_nan_giao_thong.lam_sach import noi_danh_sach
 
-    assert noi_danh_sach(pd.Series([9, 0, 9])) == "0,9,9" # so nguyen
-    assert noi_danh_sach(pd.Series([9.0, 0.0, 8.0])) == "0,8,9" # so thuc co phan thap phan = 0
-    assert noi_danh_sach(pd.Series(["9", "0", "3"])) == "0,3,9" # chuoi so nguyen
+    assert noi_danh_sach(pd.Series([9, 0, 9])) == "0,9,9"  # so nguyen
+    assert noi_danh_sach(pd.Series([9.0, 0.0, 8.0])) == "0,8,9"  # so thuc co phan thap phan = 0
+    assert noi_danh_sach(pd.Series(["9", "0", "3"])) == "0,3,9"  # chuoi so nguyen
 
-# ===================================================
-# TEST BO LOAI TRUNG
-# ===================================================
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: kiem thu BoLoaiTrung
+# =====================================================================
 def test_bo_loai_trung_giu_ma_nho_hon() -> None:
     """Kiem tra vu trung thi giu collision_index nho hon."""
     from tai_nan_giao_thong.lam_sach import BoLoaiTrung
@@ -177,10 +183,12 @@ def test_bo_loai_trung_giu_vu_khi_danh_sach_casualty_type_khac() -> None:
 
     assert "MAU0006" in cac_ma_vu_con_lai
     assert "MAU0007" in cac_ma_vu_con_lai
-# ===================================================
-# TEST BANG TRA MA
-# ===================================================
 
+
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: kiem thu BangTraMa
+# =====================================================================
 def test_bang_tra_ma_tra_nhan() -> None:
     """Kiem tra nhan loai duong va cac ma 23, 33 trong bang tra mau."""
     from tai_nan_giao_thong.cau_hinh import CauHinh
@@ -194,10 +202,12 @@ def test_bang_tra_ma_tra_nhan() -> None:
     assert "Personal Powered Transporter" not in nhan_nguoi["23"]
     assert nhan_nguoi["33"] == "Personal Powered Transporter rider"
     assert len(bang_tra) > 0
-# ===================================================
-# TEST CHUAN HOA DANH MUC
-# ===================================================
 
+
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: kiem thu BoChuanHoaDanhMuc
+# =====================================================================
 def test_bo_chuan_hoa_danh_muc_ma_la() -> None:
     """Kiem tra sua ma nut giao va xep ma nguoi la vao nhom chua phan loai."""
     from tai_nan_giao_thong.cau_hinh import CauHinh
@@ -217,10 +227,11 @@ def test_bo_chuan_hoa_danh_muc_ma_la() -> None:
     assert ket_qua.loc[2, "junction_detail"] == "99"  # Vu MAU0003
     assert buoc.thong_ke() == {"danh_muc_chuan_hoa": 1}
 
-# ===================================================
-# TEST BO XU LY GIA TRI THIEU
-# ===================================================
 
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: kiem thu BoXuLyGiaTriThieu
+# =====================================================================
 def test_bo_xu_ly_gia_tri_thieu_dem_o() -> None:
     """Kiem tra BoXuLyGiaTriThieu dem dung so o thieu va khong bo dong."""
     from tai_nan_giao_thong.lam_sach import BoXuLyGiaTriThieu
@@ -249,10 +260,10 @@ def test_bo_xu_ly_gia_tri_thieu_dem_o() -> None:
     )
 
 
-# ===================================================
-# TEST BO CHUYEN KIEU THOI GIAN
-# ===================================================
-
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: kiem thu BoChuyenKieuThoiGian
+# =====================================================================
 def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
     """Kiem tra chuyen kieu ngay gio va tao cac cot thoi gian trong tuan."""
     from tai_nan_giao_thong.lam_sach import BoChuyenKieuThoiGian
@@ -285,10 +296,11 @@ def test_bo_chuyen_kieu_thoi_gian_tao_cot_gio() -> None:
     # Khau 4 khong duoc xoa dong.
     assert len(ket_qua) == len(bang)
 
-# ===================================================
-# TEST BO LAM SACH VA HAM LAM SACH TONG THE
-# ===================================================
 
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: kiem thu BoLamSach va ham lam_sach tren du lieu mau
+# =====================================================================
 def test_bo_lam_sach_du_bon_khau() -> None:
     from tai_nan_giao_thong.cau_hinh import CauHinh
     from tai_nan_giao_thong.lam_sach import BoLamSach

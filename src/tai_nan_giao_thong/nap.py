@@ -1,4 +1,4 @@
-"""Doc CSV STATS19 theo nam va hai sheet bang tra ma Excel"""
+"""Doc CSV STATS19 theo nam va hai sheet bang tra ma Excel."""
 
 import logging
 from pathlib import Path
@@ -10,6 +10,10 @@ from .cau_hinh import CauHinh
 from .lop_co_so import CauHinhError, LoiDuLieu, NguonDuLieu
 
 
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: lop NguonCsvStats19 va NguonBangTraMaExcel, doc CSV va Excel
+# =====================================================================
 class NguonCsvStats19(NguonDuLieu):
     """Doc cac tep CSV cua mot bang STATS19 qua nhieu nam roi noi doc.
 
@@ -44,6 +48,7 @@ class NguonCsvStats19(NguonDuLieu):
 
         Tra ve:
             Tu dien nam -> duong dan tep, sap theo nam.
+
         Ngoai le:
             LoiDuLieu: khi khong co thu muc, thieu tep cua mot nam hoac khong
                 tim thay tep nao.
@@ -78,6 +83,7 @@ class NguonCsvStats19(NguonDuLieu):
 
         Tra ve:
             Bang gom cac cot trong cau hinh, toan kieu chuoi, chi so 0..n-1.
+
         Ngoai le:
             ThieuCotError: khi mot tep thieu cot.
             LoiDuLieu: khi thieu tep, tep rong, sai ma hoa hoac cot khoa toan thieu.
@@ -146,8 +152,10 @@ class NguonBangTraMaExcel(NguonDuLieu):
 
         Tham so:
             cau_hinh: cau hinh dang dung.
+
         Tra ve:
             Danh sach [nguon trang ma, nguon trang chuyen doi].
+
         Ngoai le:
             CauHinhError: khi cau hinh thieu khoa.
         """
@@ -178,6 +186,7 @@ class NguonBangTraMaExcel(NguonDuLieu):
 
         Tra ve:
             Bang chi gom cac cot chuan, toan kieu chuoi.
+
         Ngoai le:
             ThieuCotError: khi trang tinh thieu cot.
             LoiDuLieu: khi khong co tep, khong doc duoc tep Excel, khong co trang tinh,
@@ -202,11 +211,16 @@ class NguonBangTraMaExcel(NguonDuLieu):
         for cot in bang.columns:
             bang[cot] = bang[cot].str.strip()
         dong_can_giu = bang[self._cot_loc].isin(self._gia_tri_loc)
-        bang=bang[dong_can_giu].reset_index(drop=True)
+        bang = bang[dong_can_giu].reset_index(drop=True)
         self.kiem_tra_bang(bang, [self._cot_loc], ten_tep)
         self._log.info(f"Doc {ten_tep}: {len(bang)} dong sau khi loc")
         return bang
 
+
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: lop BoNapDuLieu va ham nap_du_lieu, ghep hai bang
+# =====================================================================
 class BoNapDuLieu:
     """Kiem tra nam va khoa, ghep bang nan nhan voi bang va cham, loai dong mo coi.
 
@@ -227,20 +241,18 @@ class BoNapDuLieu:
 
     @staticmethod
     def tao_nguon_csv(cau_hinh: CauHinh, ten_bang: str, thu_muc: Path) -> NguonCsvStats19:
-        """
-        Tao nguon du lieu CSV cho mot bang ("nan_nhan" hoac "va_cham")
-        dua theo cau hinh duoc cung cap
+        """Tao nguon du lieu CSV cho mot bang ("nan_nhan" hoac "va_cham").
 
         Tham so:
-            cau_hinh: Cau hinh dang duoc su dung
-            ten_bang: Ten bang du lieu trong muc "nguon" cua cau hinh
-            thu_muc: Thu muc chua cac tep CSV
+            cau_hinh: cau hinh dang duoc su dung.
+            ten_bang: ten bang du lieu trong muc "nguon" cua cau hinh.
+            thu_muc: thu muc chua cac tep CSV.
 
         Tra ve:
-            Doi tuong NguonCsvStats19
+            Doi tuong NguonCsvStats19.
 
         Ngoai le:
-            CauHinhError: Khi cau hinh thieu khoa bat buoc
+            CauHinhError: khi cau hinh thieu khoa bat buoc.
         """
         nguon = cau_hinh.lay("nguon")
         khoa_ghep = cau_hinh.lay("nap.khoa_ghep")
@@ -263,15 +275,17 @@ class BoNapDuLieu:
 
     @classmethod
     def tu_cau_hinh(cls, cau_hinh: CauHinh, thu_muc: Path) -> "BoNapDuLieu":
-        """Tao bo nap gom hai nguon CSV doc tu thu muc chi dinh
+        """Tao bo nap gom hai nguon CSV doc tu thu muc chi dinh.
 
         Tham so:
-            cau_hinh: cau hinh dang duoc su dung
-            thu_muc: thu muc chua cac tep CSV
+            cau_hinh: cau hinh dang duoc su dung.
+            thu_muc: thu muc chua cac tep CSV.
+
         Tra ve:
-            Doi tuong BoNapDuLieu
+            Doi tuong BoNapDuLieu.
+
         Ngoai le:
-            CauHinhError: khi cau hinh thieu cot bat buoc
+            CauHinhError: khi cau hinh thieu cot bat buoc.
         """
         bang_trai = cau_hinh.lay("nap.bang_trai")
         quy_tac = cau_hinh.lay("nap")
@@ -288,19 +302,17 @@ class BoNapDuLieu:
         return cls(nguon_trai, nguon_phai, quy_tac)
 
     def kiem_tra_nam(self, trai: pd.DataFrame, phai: pd.DataFrame) -> None:
-        """
-        Kiem tra tap nam cua bang nan nhan va bang va cham co trung nhau
-        hay khong
+        """Kiem tra hai bang nan nhan va va cham co cung tap nam.
 
         Tham so:
-            trai: Bang du lieu nan nhan
-            phai: Bang du lieu va cham
+            trai: bang du lieu nan nhan.
+            phai: bang du lieu va cham.
 
         Tra ve:
-            None
+            None.
 
         Ngoai le:
-            LoiDuLieu: Khi tap nam cua hai bang khong trung nhau
+            LoiDuLieu: khi tap nam cua hai bang khong trung nhau.
         """
         cot_nam = self._quy_tac["cot_nam"]
         nam_trai = set(trai[cot_nam])
@@ -311,18 +323,16 @@ class BoNapDuLieu:
                             f"({sorted(nam_phai)})")
 
     def kiem_tra_khoa_duy_nhat(self, phai: pd.DataFrame) -> None:
-        """
-        Kiem tra khoa ghep trong bang phai co tinh duy nhat hay khong,
-        nham tranh lam tang so dong sau khi ghep du lieu
+        """Kiem tra khoa ghep trong bang phai la duy nhat, de ghep khong tang dong.
 
         Tham so:
-            phai: Bang du lieu va cham
+            phai: bang du lieu va cham.
 
         Tra ve:
-            None
+            None.
 
         Ngoai le:
-            LoiDuLieu: Khi phat hien khoa ghep bi trung lap
+            LoiDuLieu: khi phat hien khoa ghep bi trung lap.
         """
         khoa = self._quy_tac["khoa_ghep"]
         cot_khoa = phai[khoa]
@@ -335,15 +345,17 @@ class BoNapDuLieu:
                             f"{trung.nunique()} gia tri trung (vd {mau})")
 
     def ghep(self, trai: pd.DataFrame, phai: pd.DataFrame) -> pd.DataFrame:
-        """Ghep bang trai voi bang phai theo khoa va xu ly dong mo coi
+        """Ghep bang trai voi bang phai theo khoa va xu ly dong mo coi.
 
         Tham so:
-            trai: bang du lieu nan nhan
-            phai: bang du lieu va cham
+            trai: bang du lieu nan nhan.
+            phai: bang du lieu va cham.
+
         Tra ve:
-            Bang du lieu sau ghep, khong con dong mo coi
+            Bang du lieu sau ghep, khong con dong mo coi.
+
         Ngoai le:
-            LoiDuLieu: khi co mo coi va chinh sach la bao_loi
+            LoiDuLieu: khi co mo coi va chinh sach la bao_loi.
         """
         khoa = self._quy_tac["khoa_ghep"]
         ket_qua = trai.merge(phai, on=khoa, how=self._quy_tac["kieu_ghep"],
@@ -368,12 +380,13 @@ class BoNapDuLieu:
         return ket_qua
 
     def ghi_log_kiem_tra(self, bang: pd.DataFrame) -> None:
-        """Ghi canh bao ve nam lech tung dong va so nan nhan lech moi vu
+        """Ghi canh bao ve nam lech tung dong va so nan nhan lech moi vu.
 
         Tham so:
-            bang: bang sau khi ghep
+            bang: bang sau khi ghep.
+
         Tra ve:
-            None
+            None.
         """
         cot_nam = self._quy_tac["cot_nam"]
         hau_to_trai = self._quy_tac["hau_to_trung_ten"][0]
@@ -394,18 +407,17 @@ class BoNapDuLieu:
             self._log.info(thong_bao)
 
     def nap(self) -> pd.DataFrame:
-        """
-        Doc hai nguon du lieu, kiem tra va ghep thanh mot bang hoan chinh
+        """Doc hai nguon du lieu, kiem tra va ghep thanh mot bang hoan chinh.
 
         Tra ve:
             Bang du lieu sau khi ghep, moi dong tuong ung voi mot truong
-            hop thuong vong va tat ca cac cot deu co kieu du lieu chuoi
+            hop thuong vong va tat ca cac cot deu co kieu du lieu chuoi.
 
         Ngoai le:
-            ThieuCotError: Khi mot tep du lieu thieu cot bat buoc
-            LoiDuLieu: Khi thieu tep, bang du lieu rong, tap nam khong
+            ThieuCotError: khi mot tep du lieu thieu cot bat buoc.
+            LoiDuLieu: khi thieu tep, bang du lieu rong, tap nam khong
                     trung nhau, khoa bi trung hoac co dong mo coi
-                    (neu chinh sach xu ly la "bao_loi")
+                    (neu chinh sach xu ly la "bao_loi").
         """
         trai = self._nguon_trai.doc()
         phai = self._nguon_phai.doc()
@@ -429,17 +441,19 @@ class BoNapDuLieu:
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
-    """Nap va ghep bang nan nhan voi bang va cham
+    """Nap va ghep bang nan nhan voi bang va cham.
 
     Ten tep, nam, cot va quy tac ghep lay tu cau hinh dang dung
-    (CauHinh.mac_dinh). Ham khong ghi tep nao
+    (CauHinh.mac_dinh). Ham khong ghi tep nao.
 
     Tham so:
-        duong_dan: thu muc chua cac tep CSV cua hai bang
+        duong_dan: thu muc chua cac tep CSV cua hai bang.
+
     Tra ve:
-        Bang moi dong mot thuong vong, gom cot cua hai bang (toan kieu chuoi)
+        Bang moi dong mot thuong vong, gom cot cua hai bang (toan kieu chuoi).
+
     Ngoai le:
-        ThieuCotError: khi mot tep thieu cot bat buoc
+        ThieuCotError: khi mot tep thieu cot bat buoc.
         LoiDuLieu: khi thu muc khong ton tai, thieu tep, bang rong, lech nam
             hoac khoa trung.
     """

@@ -12,6 +12,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: ba ngoai le LoiDuLieu, ThieuCotError, CauHinhError
+# =====================================================================
 class LoiDuLieu(Exception):
     """Goc cua moi ngoai le do chuong trinh chu dong phat ra."""
 
@@ -34,6 +38,10 @@ class CauHinhError(LoiDuLieu):
     """Tep cau hinh thieu khoa hoac co gia tri sai."""
 
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: lop truu tuong NguonDuLieu, cha cua cac nguon du lieu
+# =====================================================================
 class NguonDuLieu(ABC):
     """Giao dien nap chung cho moi loai nguon du lieu.
 
@@ -49,7 +57,11 @@ class NguonDuLieu(ABC):
 
     @property
     def ten(self) -> str:
-        """Ten ngan cua nguon."""
+        """Ten ngan cua nguon.
+
+        Tra ve:
+            Chuoi ten nguon.
+        """
         return self._ten
 
     @abstractmethod
@@ -58,7 +70,7 @@ class NguonDuLieu(ABC):
 
         Tra ve:
             Bang du lieu cua nguon.
-            
+
         Ngoai le:
             LoiDuLieu: khi khong doc duoc nguon.
         """
@@ -70,10 +82,10 @@ class NguonDuLieu(ABC):
             cot_co: danh sach ten cot co trong bang.
             cot_can: danh sach ten cot bat buoc.
             tep: ten tep hoac bang can kiem tra.
-            
+
         Tra ve:
             None.
-            
+
         Ngoai le:
             ThieuCotError: khi thieu it nhat mot cot.
         """
@@ -83,17 +95,17 @@ class NguonDuLieu(ABC):
 
     def kiem_tra_bang(self, bang: pd.DataFrame, cot_khoa: list[str], tep: str) -> None:
         """Kiem tra bang hop le, khong rong va cac cot khoa khong toan gia tri thieu.
-        
+
         Ham co goi kiem_tra_cot de dam bao cot bat buoc ton tai truoc khi truy cap du lieu.
 
         Tham so:
             bang: bang du lieu vua doc (cac o thieu la chuoi rong hoac NA).
             cot_khoa: danh sach cot khong duoc thieu toan bo.
             tep: ten tep hoac bang can kiem tra.
-            
+
         Tra ve:
             None.
-            
+
         Ngoai le:
             LoiDuLieu: khi du lieu dau vao khong phai pandas DataFrame,
                 bang rong, hoac mot cot khoa toan gia tri thieu.
@@ -111,52 +123,67 @@ class NguonDuLieu(ABC):
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(ten={self._ten!r})"
-    
-    
+
+
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: lop truu tuong BuocLamSach, cha cua cac buoc lam sach
+# =====================================================================
 class BuocLamSach(ABC):
-    """Khuon chung cho moi buoc lam sach (loai trung, chuan hoa danh muc,...)
-    
+    """Khuon chung cho moi buoc lam sach (loai trung, chuan hoa danh muc,...).
+
     Moi lop con lam 1 viec, nhan vao 1 bang va tra ve 1 bang moi, dong thoi
     dem so o va so dong da xu ly.
-    
+
     Tham so:
         ten: ten ngan cua buoc, dung trong nhat ky.
     """
+
     def __init__(self, ten: str) -> None:
         self._ten = ten
         self._thong_ke: dict[str, int] = {}
         self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
-    
+
     @property
     def ten(self) -> str:
-        """Tra ve ten cua buoc do."""
+        """Ten cua buoc lam sach.
+
+        Tra ve:
+            Chuoi ten buoc.
+        """
         return self._ten
-    
+
     def thong_ke(self) -> dict[str, int]:
-        """Tra ve ban sao dictionary thong ke so o hoac so dong da xu ly voi lan chay gan nhat."""
+        """So o hoac so dong da xu ly trong lan chay gan nhat.
+
+        Tra ve:
+            Ban sao cua tu dien thong ke.
+        """
         return dict(self._thong_ke)
-    
+
     @abstractmethod
     def ap_dung(self, bang: pd.DataFrame) -> pd.DataFrame:
         """Ap dung buoc lam sach len 1 bang.
-        
+
         Day la phuong thuc truu tuong, cac lop con se dinh nghia cach xu ly cu the.
-        
+
         Tham so:
             bang: bang dau vao.
-        
+
         Tra ve:
-            Bang moi da xu ly (ban sao).    
-        
+            Bang moi da xu ly (ban sao).
+
         Ngoai le:
             LoiDuLieu: khi bang do khong the xu ly duoc.
         """
-    
+
     def __repr__(self) -> str:
         return f"{type(self).__name__} (ten = {self._ten!r})"
 
+
 # =====================================================================
-# LOP TRUU TUONG BIEU DO (lop cha cua moi bieu do)
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: lop truu tuong BieuDo, cha cua cac bieu do
 # =====================================================================
 class BieuDo(ABC):
     """Khuon chung cho moi bieu do: tao hinh, goi ve, luu png, dong hinh.
@@ -172,7 +199,7 @@ class BieuDo(ABC):
         mau: bang mau (khoi bieu_do.mau cua cau hinh). None = giu mau mac dinh
             cua matplotlib (h1 dung cach nay).
     """
-    
+
     # Ma bang ket qua duoc su dung boi tung loai bieu do.
     BANG_CAN = ""
 
@@ -190,7 +217,11 @@ class BieuDo(ABC):
 
     @property
     def ten_tep(self) -> str:
-        """Ten tep png cua bieu do."""
+        """Ten tep png cua bieu do.
+
+        Tra ve:
+            Chuoi ten tep.
+        """
         return self._ten_tep
 
     @abstractmethod
@@ -200,7 +231,7 @@ class BieuDo(ABC):
         Tham so:
             ax: vung ve, do phuong thuc luu tao ra.
             du_lieu: bang DataFrame chua du lieu can de ve.
-            
+
         Tra ve:
             None.
         """
@@ -211,16 +242,16 @@ class BieuDo(ABC):
         Tham so:
             du_lieu: bang ket qua dung de ve.
             thu_muc_ra: thu muc luu tep PNG.
-            
+
         Tra ve:
             Duong dan tep PNG vua luu.
-            
+
         Ngoai le:
             LoiDuLieu: khi bang du lieu rong.
         """
         if du_lieu.empty:
             raise LoiDuLieu(f"Khong ve duoc {self._ten_tep}: bang du lieu rong")
-        
+
         plt.switch_backend("Agg")  # chi luu ra tep, khong mo cua so
         with plt.rc_context(self.tao_kieu()):
             fig, ax = plt.subplots(figsize=self._kich_thuoc)
@@ -235,13 +266,13 @@ class BieuDo(ABC):
 
             finally:
                 plt.close(fig)              # ve loi giua chung van dong hinh
-            
+
         self._log.info(f"Luu bieu do {tep.name} ({self._dpi} dpi)")
         return tep
 
-    def tao_kieu(self) ->dict:
+    def tao_kieu(self) -> dict:
         """Doi bang mau thanh cac thiet lap kieu cua matplotlib.
-        
+
         Tra ve:
             Tu dien thiet lap (rong neu khong co bang mau).
         """
@@ -257,7 +288,7 @@ class BieuDo(ABC):
             "axes.edgecolor": self._mau["truc"],     # mau vien truc
             "xtick.color": self._mau["truc"],        # mau vach chia truc x
             "ytick.color": self._mau["chu"],         # mau chu truc y (ten nhom)
-            "axes.spines.top": False,            # an khung vien tren 
+            "axes.spines.top": False,            # an khung vien tren
             "axes.spines.right": False,          # an khung vien phai
         }
 

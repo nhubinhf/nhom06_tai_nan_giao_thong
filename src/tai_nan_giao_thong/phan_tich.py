@@ -1,3 +1,5 @@
+"""Tinh bang ket qua, tra loi cau hoi va ghi tom_tat.json."""
+
 import json
 import logging
 import platform
@@ -11,6 +13,10 @@ from .lop_co_so import CauHinhError, LoiDuLieu, ThieuCotError
 TEN_THU = ["Thu Hai", "Thu Ba", "Thu Tu", "Thu Nam", "Thu Sau", "Thu Bay", "Chu nhat"]
 
 
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: ham kiem_tra_cot, dung chung cho khau phan tich
+# =====================================================================
 def kiem_tra_cot(bang: pd.DataFrame, cot_can: list[str], ten_bang: str) -> None:
     """Bao loi neu bang thieu mot trong cac cot can.
 
@@ -18,8 +24,10 @@ def kiem_tra_cot(bang: pd.DataFrame, cot_can: list[str], ten_bang: str) -> None:
         bang: bang can kiem tra.
         cot_can: danh sach ten cot phai co.
         ten_bang: ten bang, dung trong thong bao loi.
+
     Tra ve:
         None.
+
     Ngoai le:
         ThieuCotError: khi thieu it nhat mot cot.
     """
@@ -31,6 +39,10 @@ def kiem_tra_cot(bang: pd.DataFrame, cot_can: list[str], ten_bang: str) -> None:
         raise ThieuCotError(ten_bang, cot_thieu)
 
 
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An - 25280082
+# Noi dung: ham danh_dau_cao_diem va lop MaTranGioTuan
+# =====================================================================
 def danh_dau_cao_diem(bang: pd.DataFrame, khung: dict) -> pd.Series:
     """Danh dau dong nao nam trong khung gio cao diem.
 
@@ -178,6 +190,10 @@ class MaTranGioTuan:
         }
 
 
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: lop BoSoSanhYeuTo, so sanh va xep hang ba yeu to
+# =====================================================================
 class BoSoSanhYeuTo:
     """So sanh ty le thuong vong trong gio cao diem giua cac nhom cua tung yeu to.
 
@@ -249,6 +265,7 @@ class BoSoSanhYeuTo:
             Khong co.
         """
         return [muc["cot"] for muc in self._yeu_to.values()]
+
     def tinh_mot_yeu_to(self, bang: pd.DataFrame, ten: str) -> pd.DataFrame:
         """Dem thuong vong va tinh ty le cao diem theo nhom cua mot yeu to.
 
@@ -299,6 +316,7 @@ class BoSoSanhYeuTo:
         )
         ket_qua = ket_qua.sort_values("ty_le_cao_diem", ascending=False, kind="stable")
         return ket_qua.reset_index(drop=True)
+
     def so_sanh(self, bang: pd.DataFrame) -> pd.DataFrame:
         """Ghep ket qua cua cac yeu to thanh bang b2.
 
@@ -322,6 +340,7 @@ class BoSoSanhYeuTo:
         b2 = pd.concat(cac_bang, ignore_index=True)
         self._log.info(f"So sanh yeu to: {len(b2)} nhom cua {len(self._yeu_to)} yeu to")
         return b2
+
     def xep_hang(self, b2: pd.DataFrame) -> pd.DataFrame:
         """Xep cac yeu to theo chenh lech ty le cao diem giam dan.
 
@@ -370,6 +389,11 @@ class BoSoSanhYeuTo:
         return b3.round(self._so_le)
 
 
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: lop BoPhanTich va BoGhiKetQua,
+#           ham tong_hop va tra_loi_cau_hoi
+# =====================================================================
 class BoPhanTich:
     """Kiem tra bang sach va ghep MaTranGioTuan, BoSoSanhYeuTo de tra loi cau hoi.
 
@@ -394,8 +418,10 @@ class BoPhanTich:
 
         Tham so:
             cau_hinh: cau hinh dang dung.
+
         Tra ve:
             Doi tuong BoPhanTich.
+
         Ngoai le:
             CauHinhError: khi khoi phan_tich khong phai tu dien.
         """
@@ -411,8 +437,10 @@ class BoPhanTich:
         Tham so:
             bang: bang sach.
             cot_can: cac cot phai co.
+
         Tra ve:
             None.
+
         Ngoai le:
             ThieuCotError: khi thieu cot.
             LoiDuLieu: khi bang rong hoac cot thu / gio toan gia tri thieu.
@@ -430,8 +458,10 @@ class BoPhanTich:
         Tham so:
             df: bang du lieu da lam sach.
             theo: danh sach ten cot dung de nhom.
+
         Tra ve:
             Bang moi, moi dong la mot nhom, kem so_thuong_vong va ty_le_cao_diem.
+
         Ngoai le:
             ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
             LoiDuLieu: khi df rong.
@@ -450,8 +480,10 @@ class BoPhanTich:
 
         Tham so:
             df: bang du lieu da lam sach.
+
         Tra ve:
             Tu dien {"b1": ..., "b2": ..., "b3": ...}.
+
         Ngoai le:
             ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
         """
@@ -464,8 +496,10 @@ class BoPhanTich:
 
         Tham so:
             df: bang du lieu da lam sach.
+
         Tra ve:
             Tu dien cac con so tra loi cau hoi (khoa ket_qua cua tom_tat.json).
+
         Ngoai le:
             ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
         """
@@ -495,8 +529,10 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     Tham so:
         df: bang du lieu da lam sach.
         theo: danh sach ten cot dung de nhom.
+
     Tra ve:
         Bang moi, moi dong la mot nhom, kem so_thuong_vong va ty_le_cao_diem.
+
     Ngoai le:
         ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
         LoiDuLieu: khi df rong.
@@ -510,8 +546,10 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
 
     Tham so:
         df: bang du lieu da lam sach.
+
     Tra ve:
         Tu dien tu 3 khoa tro len, moi khoa la mot con so hoac chuoi tra loi.
+
     Ngoai le:
         ThieuCotError: khi df thieu cot can dung.
         LoiDuLieu: khi df rong hoac cot thu / gio toan gia tri thieu.
@@ -540,6 +578,7 @@ class BoGhiKetQua:
 
         Tham so:
             tep: duong dan tuyet doi.
+
         Tra ve:
             Chuoi duong dan tuong doi.
         """
@@ -550,6 +589,7 @@ class BoGhiKetQua:
 
         Tra ve:
             Danh sach tu dien {"ten", "loai", "duong_dan"}.
+
         Ngoai le:
             CauHinhError: khi khoi nguon khong phai tu dien.
         """
@@ -577,8 +617,12 @@ class BoGhiKetQua:
             cac_hinh: duong dan cac tep png.
             cac_bang: duong dan cac tep csv.
             thoi_gian: so giay chay ca chuong trinh.
+
         Tra ve:
             Tu dien dung thu tu khoa de bai yeu cau.
+
+        Ngoai le:
+            CauHinhError: khi khoi du_an khong phai tu dien.
         """
         du_an = self._cau_hinh.lay("du_an")
         if not isinstance(du_an, dict):
@@ -607,8 +651,10 @@ class BoGhiKetQua:
 
         Tham so:
             noi_dung: tu dien tra ve tu tao_noi_dung.
+
         Tra ve:
             Duong dan tep tom_tat.json.
+
         Ngoai le:
             LoiDuLieu: khi noi dung thieu khoa bat buoc.
         """

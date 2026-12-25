@@ -9,6 +9,10 @@ THU_MUC_SRC = Path(__file__).resolve().parents[1] / "src"
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
 
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: ham dung chung cho cac kiem thu phan tich
+# =====================================================================
 @pytest.fixture(autouse=True)
 def dung_cau_hinh_mau(monkeypatch: pytest.MonkeyPatch) -> Path:
     """Moi kiem thu dung cau_hinh_mau.yaml, khong doc data/."""
@@ -33,7 +37,8 @@ def quy_tac_phan_tich() -> dict:
 
 
 # =====================================================================
-# MUC 1 - Test chung cho ham tong_hop (thuong + ca bien)
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: kiem thu ham tong_hop
 # =====================================================================
 def test_tong_hop_binh_thuong() -> None:
     from tai_nan_giao_thong import tong_hop
@@ -61,9 +66,10 @@ def test_tong_hop_bang_rong() -> None:
     with pytest.raises(LoiDuLieu):
         tong_hop(bang_rong, ["nhom_nguoi"])
 
+
 # =====================================================================
-# MUC 2 - MaTranGioTuan
-# Nguoi viet : Khanh An
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: kiem thu MaTranGioTuan
 # =====================================================================
 def test_ma_tran_gio_tuan_tong_bang_so_dong() -> None:
     from tai_nan_giao_thong.phan_tich import MaTranGioTuan
@@ -104,9 +110,9 @@ def test_ma_tran_gio_tuan_thieu_cot_thoi_gian(
         lop.tinh(bang)
 
 
-#=====================================================================
-# MUC 3 - BoSoSanhYeuTo
-# Nguoi viet: Chi Mai
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: kiem thu BoSoSanhYeuTo
 # =====================================================================
 def test_bo_so_sanh_yeu_to_bo_nhom_nho() -> None:
     from tai_nan_giao_thong.phan_tich import BoSoSanhYeuTo
@@ -130,9 +136,9 @@ def test_bo_so_sanh_yeu_to_xep_hang_du_ba() -> None:
     assert b3["hang"].tolist() == [1, 2, 3]
 
 
-#=====================================================================
-# MUC 4 - tra_loi_cau_hoi va BoGhiKetQua
-# Nguoi viet: Binh
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: kiem thu tra_loi_cau_hoi va BoGhiKetQua
 # =====================================================================
 def test_tra_loi_cau_hoi_du_khoa() -> None:
     from tai_nan_giao_thong import tra_loi_cau_hoi

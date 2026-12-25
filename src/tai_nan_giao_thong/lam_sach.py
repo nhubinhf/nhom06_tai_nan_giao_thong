@@ -1,4 +1,6 @@
-﻿import logging
+﻿"""Bon buoc lam sach du lieu va lop chay lan luot cac buoc."""
+
+import logging
 
 import pandas as pd
 
@@ -6,6 +8,11 @@ from .cau_hinh import CauHinh
 from .lop_co_so import BuocLamSach, CauHinhError, LoiDuLieu, ThieuCotError
 from .nap import NguonBangTraMaExcel
 
+
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: ham noi_danh_sach va lop BoLoaiTrung, bo vu bi trung
+# =====================================================================
 def noi_danh_sach(cot: pd.Series) -> str:
     """Noi cac gia tri cua mot cot thanh mot chuoi da sap xep, vd "0,9,9".
 
@@ -86,6 +93,10 @@ class BoLoaiTrung(BuocLamSach):
         return ket_qua
 
 
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: lop BangTraMa va BoChuanHoaDanhMuc, doi ma thanh nhan
+# =====================================================================
 class BangTraMa:
     """Tra ma so sang nhan chu theo bang tra ma DfT (data guide).
 
@@ -197,7 +208,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
         quy_tac: khoi lam_sach cua cau hinh.
 
     Ngoai le:
-        CauHinhError: khi khoi lam_sach thieu khoa bat buoc
+        CauHinhError: khi khoi lam_sach thieu khoa bat buoc.
     """
 
     def __init__(self, bang_tra: BangTraMa, quy_tac: dict) -> None:
@@ -225,6 +236,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
 
         Tham so:
             bang: bang dang xu ly (bi sua truc tiep, la ban sao trong ap_dung).
+
         Tra ve:
             So o da doi ma.
         """
@@ -235,7 +247,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
             mat_na_tham_chieu = bang[quy_tac["cot_tham_chieu"]] == quy_tac["khi_ma_tham_chieu"]
             mat_na = mat_na_hien_tai & mat_na_tham_chieu
 
-            bang.loc[mat_na, truong] = quy_tac["doi_thanh"]  # ghi dung cho can (Bai 13)
+            bang.loc[mat_na, truong] = quy_tac["doi_thanh"]  # chi ghi vao o khop mat na
             so_o = int(mat_na.sum())
             tong_so_o = tong_so_o + so_o
             self._log.info(f"Sua ma {truong}: {so_o} o tu {quy_tac['khi_ma_hien_tai']} "
@@ -252,7 +264,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
             None.
 
         Ngoai le:
-            LoiDuLieu: khi bang tra khong co truong can gan nhan
+            LoiDuLieu: khi bang tra khong co truong can gan nhan.
         """
         for cot_ma, cot_nhan in self._cot_nhan.items():
             tu_dien = self._bang_tra.tu_dien_nhan(cot_ma)
@@ -261,6 +273,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
             so_khong_co_nhan = int(bang[cot_nhan].isna().sum())
             if so_khong_co_nhan > 0:
                 self._log.warning(f"{cot_ma}: {so_khong_co_nhan} o co ma khong co trong bang tra")
+
     def gom_nhom_nguoi(self, bang: pd.DataFrame) -> None:
         """Gom casualty_type thanh cot nhom_nguoi theo khoi nhom_nguoi.
 
@@ -278,7 +291,7 @@ class BoChuanHoaDanhMuc(BuocLamSach):
 
         bang["nhom_nguoi"] = bang["casualty_type"].map(ma_sang_nhom)
 
-        # Ma la = ma co trong du lieu nhung khong co trong bang tra (Bai 16: tru hai tap)
+        # Ma la = ma co trong du lieu nhung khong co trong bang tra
         cac_ma_la = set(bang["casualty_type"].dropna()) - set(ma_sang_nhom)
         if cac_ma_la:
             mat_na_la = bang["casualty_type"].isin(cac_ma_la)
@@ -309,6 +322,11 @@ class BoChuanHoaDanhMuc(BuocLamSach):
         return ket_qua
 
 
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: ham kiem_tra_cot_can,
+#           lop BoXuLyGiaTriThieu va BoChuyenKieuThoiGian
+# =====================================================================
 def kiem_tra_cot_can(bang: pd.DataFrame, cot_can: list[str], ten_buoc: str) -> None:
     """Bao loi ro rang khi bang thieu cot ma khau 3 hoac khau 4 can dung.
 
@@ -599,6 +617,10 @@ class BoChuyenKieuThoiGian(BuocLamSach):
         return ket_qua
 
 
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: lop BoLamSach, ham lam_sach va thong_ke_lam_sach
+# =====================================================================
 class BoLamSach:
     """Kiem tra du lieu dau vao, lan luot thuc hien cac buoc lam sach va giu lai cac cot can thiet.
 
@@ -607,7 +629,7 @@ class BoLamSach:
         cot_bat_buoc: danh sach cac cot bat buoc phai co trong bang dau vao.
         cot_giu_lai: danh sach cac cot duoc giu lai trong bang ket qua.
     """
-    # bon khoa cua thong_ke_lam_sach
+    # Bon khoa cua thong_ke_lam_sach
     KHOA_THONG_KE = ("gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa")
 
     def __init__(self, cac_buoc: list[BuocLamSach], cot_bat_buoc: list[str],

@@ -1,3 +1,5 @@
+"""Nam bieu do cua do an va lop ve toan bo bieu do."""
+
 import logging
 from pathlib import Path
 
@@ -8,8 +10,10 @@ from .cau_hinh import CauHinh
 from .lop_co_so import BieuDo, CauHinhError, LoiDuLieu
 from .phan_tich import TEN_THU, BoPhanTich
 
+
 # =====================================================================
-# H1 - BIEU DO NHIET THU x GIO
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: lop BieuDoNhietGioTuan (H1), bieu do nhiet thu x gio
 # =====================================================================
 class BieuDoNhietGioTuan(BieuDo):
     """Bieu do nhiet 7 x 24: mau cang dam, o (thu, gio) cang nhieu thuong vong.
@@ -25,6 +29,7 @@ class BieuDoNhietGioTuan(BieuDo):
         Tham so:
             ax: o ve.
             du_lieu: bang b1 (dong = thu, cot = gio).
+
         Tra ve:
             None.
         """
@@ -54,16 +59,22 @@ class BieuDoNhietGioTuan(BieuDo):
         ax.set_title("H1. So thuong vong theo thu va gio, GB 2023-2025")
 
 
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: ham tinh_ty_le_chung, lop BieuDoYeuTo va BieuDoQueKeo (H2)
+# =====================================================================
 def tinh_ty_le_chung(bang: pd.DataFrame) -> float:
     """Ty le cao diem chung cua cac nhom trong bang (co trong so theo so thuong vong).
 
     Tham so:
         bang: mot phan cua b2 (cot so_thuong_vong, ty_le_cao_diem).
+
     Tra ve:
         Ty le chung, don vi %.
     """
     so_cao_diem = (bang["so_thuong_vong"] * bang["ty_le_cao_diem"] / 100).sum()
     return so_cao_diem / bang["so_thuong_vong"].sum() * 100
+
 
 class BieuDoYeuTo(BieuDo):
     """Lop cha cua cac bieu do ve MOT yeu to (h2, h3, h4), doc bang b2.
@@ -84,7 +95,11 @@ class BieuDoYeuTo(BieuDo):
 
     @property
     def so_hinh(self) -> str:
-        """So hinh lay tu ten tep."""
+        """So hinh lay tu ten tep.
+
+        Tra ve:
+            Chuoi so hinh, vd "H2".
+        """
         return self.ten_tep[:2].upper()
 
     def lay_bang(self, du_lieu: pd.DataFrame) -> pd.DataFrame:
@@ -92,8 +107,10 @@ class BieuDoYeuTo(BieuDo):
 
         Tham so:
             du_lieu: bang b2.
+
         Tra ve:
             Bang con cua yeu to, giu nguyen thu tu dong.
+
         Ngoai le:
             LoiDuLieu: khi b2 khong co nhom nao cua yeu to nay.
         """
@@ -101,6 +118,7 @@ class BieuDoYeuTo(BieuDo):
         if bang.empty:
             raise LoiDuLieu(f"Bang b2 khong co nhom nao cua yeu to {self._yeu_to}")
         return bang
+
 
 class BieuDoQueKeo(BieuDoYeuTo):
     """Bieu do que keo ngang: moi nhom lech bao nhieu diem % so voi ty le chung.
@@ -114,6 +132,7 @@ class BieuDoQueKeo(BieuDoYeuTo):
         Tham so:
             ax: o ve.
             du_lieu: bang b2.
+
         Tra ve:
             None.
         """
@@ -134,11 +153,11 @@ class BieuDoQueKeo(BieuDoYeuTo):
                 mau_que = mau["nhan_manh"]
             else:
                 mau_que = mau["chinh"]
-            # que = doan thang tu 0 den do lech (hlines), keo = cham tron (scatter)
+            # Que = doan thang tu 0 den do lech (hlines), keo = cham tron (scatter)
             ax.hlines(i, 0, lech, color=mau_que, linewidth=4)
             ax.scatter(lech, i, s=260, color=mau_que, edgecolor=mau["nen"], linewidth=2,
                        zorder=3)
-            # ghi ty le that canh cham, ben trai neu lech am
+            # Ghi ty le that canh cham, ben trai neu lech am
             if lech >= 0:
                 ax.text(lech + 0.45, i, f"{dong['ty_le_cao_diem']:.1f}%", va="center",
                         ha="left", fontweight="bold")
@@ -146,7 +165,7 @@ class BieuDoQueKeo(BieuDoYeuTo):
                 ax.text(lech - 0.45, i, f"{dong['ty_le_cao_diem']:.1f}%", va="center",
                         ha="right", fontweight="bold")
 
-        ax.axvline(0, color=mau["chu"], linewidth=1.2)  # vach 0 = ty le chung 
+        ax.axvline(0, color=mau["chu"], linewidth=1.2)  # vach 0 = ty le chung
         ax.set_yticks(bang.index, labels=bang["nhom"])
         gioi_han = (bang["ty_le_cao_diem"] - ty_le_chung).abs().max() + 3
         ax.set_xlim(-gioi_han, gioi_han)
@@ -164,8 +183,13 @@ class BieuDoQueKeo(BieuDoYeuTo):
         ax.set_title(f"{self.so_hinh}. {self._nhan}: {cao['nhom']} cao hon muc chung "
                      f"{cao['ty_le_cao_diem'] - ty_le_chung:.1f} diem, {thap['nhom']} thap hon "
                      f"{ty_le_chung - thap['ty_le_cao_diem']:.1f} diem",
-                     fontweight="bold", loc="left")        
+                     fontweight="bold", loc="left")
 
+
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: lop BieuDoCotDamNhat (H3), cot ngang dam nhat
+# =====================================================================
 class BieuDoCotDamNhat(BieuDoYeuTo):
     """Bieu do cot ngang da sap xep, to dam dan theo ty le va kem vach ty le chung."""
 
@@ -175,7 +199,7 @@ class BieuDoCotDamNhat(BieuDoYeuTo):
         Tham so:
             ax: o ve.
             du_lieu: bang b2.
-            
+
         Tra ve:
             None.
         """
@@ -214,7 +238,7 @@ class BieuDoCotDamNhat(BieuDoYeuTo):
                    label=f"Ty le chung {ty_le_chung:.1f}%")
         # Cot do dai 0 chi de tao o mau xam cho chu thich (khong hien tren hinh)
         ax.barh([0], [0], color=mau["xam"], label="Khong xep hang (it dong / khong ro)")
-        # bbox_to_anchor (ngoai Bai 17): dat chu thich ngay duoi truc x, khong de len cot
+        # Dat chu thich ngay duoi truc x, khong de len cot
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False,
                   fontsize=9)
         ax.set_yticks(bang.index, labels=bang["nhom"])
@@ -224,6 +248,11 @@ class BieuDoCotDamNhat(BieuDoYeuTo):
         ax.set_title(f"{self.so_hinh}. {self._nhan}: nhom cao nhat va thap nhat\n"
                      f"chenh {cao_nhat - thap_nhat:.1f} diem %", fontweight="bold", loc="left")
 
+
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: lop BieuDoCotChong (H4), cot chong 100%
+# =====================================================================
 class BieuDoCotChong(BieuDoYeuTo):
     """Cot dung chong 100%: phan dam la % thuong vong trong gio cao diem cua nhom."""
 
@@ -307,6 +336,11 @@ class BieuDoCotChong(BieuDoYeuTo):
             loc="left"
         )
 
+
+# =====================================================================
+# Nguoi phu trach: Le Hoang Chi Mai
+# Noi dung: lop BieuDoKetLuan (H5), so sanh ba yeu to
+# =====================================================================
 class BieuDoKetLuan(BieuDo):
     """Moi yeu to mot hang: thanh noi nhom thap nhat voi cao nhat, ghi to do chenh lech.
 
@@ -330,6 +364,7 @@ class BieuDoKetLuan(BieuDo):
         Tham so:
             ax: o ve.
             du_lieu: bang b2.
+
         Tra ve:
             None.
         """
@@ -359,7 +394,7 @@ class BieuDoKetLuan(BieuDo):
                         textcoords="offset points", ha="center", va="bottom", fontsize=9)
             ax.annotate(f"{ten_thap}\n{thap[ten]:.1f}%", (thap[ten], i), xytext=(0, -16),
                         textcoords="offset points", ha="center", va="top", fontsize=9)
-            # so chenh lech ghi to ben phai; yeu to dung dau to mau nhan manh
+            # So chenh lech ghi to ben phai; yeu to dung dau to mau nhan manh
             mau_so = mau["nhan_manh"] if la_dau else m
             ax.annotate(f"{chenh[ten]:.1f}", (1.01, i), xycoords=("axes fraction", "data"),
                         va="center", ha="left", fontsize=24, fontweight="bold", color=mau_so)
@@ -383,6 +418,10 @@ class BieuDoKetLuan(BieuDo):
                      fontweight="bold", loc="left")
 
 
+# =====================================================================
+# Nguoi phu trach: Nguyen Thi Nhu Binh
+# Noi dung: lop BoVeBieuDo va ham ve_bieu_do, ve du 5 hinh
+# =====================================================================
 class BoVeBieuDo:
     """Tinh cac bang ket qua roi ve lan luot moi bieu do.
 
@@ -402,8 +441,10 @@ class BoVeBieuDo:
 
         Tham so:
             cau_hinh: cau hinh dang dung.
+
         Tra ve:
             Doi tuong BoVeBieuDo.
+
         Ngoai le:
             CauHinhError: khi khoi bieu_do hoac phan_tich.yeu_to sai kieu.
         """
@@ -442,8 +483,10 @@ class BoVeBieuDo:
         Tham so:
             df: bang du lieu da lam sach.
             thu_muc_ra: thu muc luu tep png.
+
         Tra ve:
             Danh sach duong dan cac tep png, theo thu tu h1 den h5.
+
         Ngoai le:
             ThieuCotError, LoiDuLieu: khi bang khong phan tich duoc.
         """
@@ -470,8 +513,10 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     Tham so:
         df: bang du lieu da lam sach.
         thu_muc_ra: thu muc luu tep png.
+
     Tra ve:
         Danh sach duong dan cac tep png da luu.
+
     Ngoai le:
         ThieuCotError: khi df thieu cot can dung.
         LoiDuLieu: khi df rong hoac cot thu / gio toan gia tri thieu.

@@ -19,6 +19,10 @@ CAC_NAM = [2023, 2024]
 TEN_EXCEL = "dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx"
 
 
+# =====================================================================
+# Nguoi phu trach: Lam Kha Ngan
+# Noi dung: tao bo du lieu mau cho kiem thu
+# =====================================================================
 def chon_vu_mau(va_cham: pd.DataFrame, nan_nhan: pd.DataFrame,
                 seed: int, so_vu_ngau_nhien: int) -> set[str]:
     """Chon ma cac vu dua vao bo mau cua mot nam.
@@ -28,6 +32,7 @@ def chon_vu_mau(va_cham: pd.DataFrame, nan_nhan: pd.DataFrame,
         nan_nhan: bang nan nhan cua nam do.
         seed: seed de lay mau ngau nhien lap lai duoc.
         so_vu_ngau_nhien: so vu lay ngau nhien.
+
     Tra ve:
         Tap ma collision_index duoc chon.
     """
@@ -42,7 +47,7 @@ def chon_vu_mau(va_cham: pd.DataFrame, nan_nhan: pd.DataFrame,
     vu_co_loai_23 = list(nan_nhan[nan_nhan["casualty_type"] == "23"]["collision_index"])
     vu_co_loai_33 = list(nan_nhan[nan_nhan["casualty_type"] == "33"]["collision_index"])
 
-    # 3. Moi loai van de lay 2 vu dau tien (mat na Bai 12)
+    # 3. Moi loai van de lay 2 vu dau tien
     cac_mat_na = [
         va_cham["location_easting_osgr"] == "",                       # thieu toa do
         (va_cham["junction_detail"] == "-1")
@@ -73,6 +78,7 @@ def cat_mot_nam(raw: Path, ra: Path, nam: int, seed: int, so_vu_ngau_nhien: int)
         nam: nam can cat.
         seed: seed de lay mau ngau nhien lap lai duoc.
         so_vu_ngau_nhien: so vu lay ngau nhien.
+
     Tra ve:
         None.
     """
@@ -98,6 +104,7 @@ def cat_bang_tra_ma(external: Path, ra: Path) -> None:
     Tham so:
         external: thu muc data/external.
         ra: thu muc tests/du_lieu_mau.
+
     Tra ve:
         None.
     """
@@ -124,6 +131,7 @@ def tao_mau(goc: Path, seed: int = 2026, so_vu_moi_nam: int = 60) -> None:
         goc: thu muc goc cua kho.
         seed: seed de lay mau lap lai duoc.
         so_vu_moi_nam: so vu lay ngau nhien moi nam (ngoai cac vu dac biet).
+
     Tra ve:
         None.
     """

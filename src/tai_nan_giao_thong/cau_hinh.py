@@ -1,3 +1,5 @@
+"""Doc va kiem tra tep cau_hinh.yaml."""
+
 import os
 from pathlib import Path
 
@@ -6,8 +8,13 @@ import yaml
 from .lop_co_so import CauHinhError
 
 
+# =====================================================================
+# Nguoi phu trach: Pham Khanh An
+# Noi dung: lop CauHinh, doc va kiem tra cau_hinh.yaml
+# =====================================================================
 class CauHinh:
     """Doc, kiem tra cau_hinh.yaml va cap gia tri cho cac lop khac.
+
     Moi duong dan trong tep la tuong doi, tinh tu thu muc chua tep cau hinh.
 
     Tham so:
@@ -21,12 +28,12 @@ class CauHinh:
     BIEN_MOI_TRUONG = "STATS19_CAU_HINH"
     TEN_TEP_MAC_DINH = "cau_hinh.yaml"
     KHOI_BAT_BUOC = ("du_an", "seed", "duong_dan", "nguon", "nap",
-                    "lam_sach", "phan_tich", "bieu_do", "bang", "nhat_ky")
+                     "lam_sach", "phan_tich", "bieu_do", "bang", "nhat_ky")
 
     def __init__(self, du_lieu: dict, tep: Path) -> None:
         if not isinstance(du_lieu, dict):
             raise CauHinhError(f"Tep cau hinh {tep} khong phai mot tu dien YAML")
-        
+
         thieu = [khoi for khoi in self.KHOI_BAT_BUOC if khoi not in du_lieu]
 
         if thieu:
@@ -75,6 +82,7 @@ class CauHinh:
     @classmethod
     def mac_dinh(cls) -> "CauHinh":
         """Doc tep cau hinh dang dung cho lan chay hien tai.
+
         Lay tep ghi trong bien moi truong STATS19_CAU_HINH neu co,
         neu khong thi lay cau_hinh.yaml o thu muc goc cua kho.
 
@@ -93,12 +101,23 @@ class CauHinh:
 
     @property
     def thu_muc_goc(self) -> Path:
-        """Thu muc chua tep cau hinh, goc cua moi duong dan tuong doi."""
+        """Thu muc chua tep cau hinh, goc cua moi duong dan tuong doi.
+
+        Tra ve:
+            Duong dan thu muc goc.
+        """
         return self._tep.parent
 
     @property
     def seed(self) -> int:
-        """Gia tri seed cho moi cho co yeu to ngau nhien."""
+        """Gia tri seed cho moi cho co yeu to ngau nhien.
+
+        Tra ve:
+            So nguyen seed trong cau hinh.
+
+        Ngoai le:
+            CauHinhError: khi seed khong phai so nguyen.
+        """
         gia_tri = self.lay("seed")
 
         if not isinstance(gia_tri, int) or isinstance(gia_tri, bool):
@@ -159,4 +178,4 @@ class CauHinh:
         return self.tuyet_doi(gia_tri)
 
     def __repr__(self) -> str:
-        return f"CauHinh(tep={str(self._tep)!r})"
+        return f"CauHinh(tep={self._tep.name!r})"
