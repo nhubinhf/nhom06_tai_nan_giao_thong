@@ -6,7 +6,9 @@ NguonDuLieu cho moi loai nguon du lieu.
 
 import logging
 from abc import ABC, abstractmethod
+from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 
 
@@ -126,11 +128,11 @@ class BuocLamSach(ABC):
         self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
     
     @property
-    def ten(self):
+    def ten(self) -> str:
         """Tra ve ten cua buoc do."""
         return self._ten
     
-    def thong_ke(self):
+    def thong_ke(self) -> dict[str, int]:
         """Tra ve ban sao dictionary thong ke so o hoac so dong da xu ly voi lan chay gan nhat."""
         return dict(self._thong_ke)
     
@@ -150,6 +152,114 @@ class BuocLamSach(ABC):
             LoiDuLieu: khi bang do khong the xu ly duoc.
         """
     
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"{type(self).__name__} (ten = {self._ten!r})"
+
+# =====================================================================
+# LOP TRUU TUONG BIEU DO (lop cha cua moi bieu do)
+# =====================================================================
+class BieuDo(ABC):
+    """Khuon chung cho moi bieu do: tao hinh, goi ve, luu png, dong hinh.
+
+    Lop con ke thua va cai dat phuong thuc ve() de xac dinh cach
+    the hien du lieu. Quy trinh tao hinh, luu tep va dong hinh
+    duoc xu ly thong nhat tai lop co so.
+
+    Tham so:
+        ten_tep: ten tep png.
+        dpi: do phan giai khi luu (de bai: tu 150 tro len).
+        kich_thuoc: [rong, cao] cua hinh, don vi inch.
+        mau: bang mau (khoi bieu_do.mau cua cau hinh). None = giu mau mac dinh
+            cua matplotlib (h1 dung cach nay).
+    """
+    
+    # Ma bang ket qua duoc su dung boi tung loai bieu do.
+    BANG_CAN = ""
+
+    def __init__(self, ten_tep: str, dpi: int, kich_thuoc: list[float],
+                 mau: dict | None = None) -> None:
+
+        if isinstance(dpi, bool) or not isinstance(dpi, int) or dpi < 150:
+            raise LoiDuLieu("DPI phai la so nguyen tu 150 tro len")
+
+        self._ten_tep = ten_tep
+        self._dpi = dpi
+        self._kich_thuoc = (kich_thuoc[0], kich_thuoc[1])
+        self._mau = mau
+        self._log = logging.getLogger(f"{type(self).__module__}.{type(self).__name__}")
+
+    @property
+    def ten_tep(self) -> str:
+        """Ten tep png cua bieu do."""
+        return self._ten_tep
+
+    @abstractmethod
+    def ve(self, ax: plt.Axes, du_lieu: pd.DataFrame) -> None:
+        """Ve bieu do len mot o ve (Axes) duoc cho.
+
+        Tham so:
+            ax: vung ve, do phuong thuc luu tao ra.
+            du_lieu: bang DataFrame chua du lieu can de ve.
             
+        Tra ve:
+            None.
+        """
+
+    def luu(self, du_lieu: pd.DataFrame, thu_muc_ra: str | Path) -> Path:
+        """Tao va luu bieu do thanh tep PNG.
+
+        Tham so:
+            du_lieu: bang ket qua dung de ve.
+            thu_muc_ra: thu muc luu tep PNG.
+            
+        Tra ve:
+            Duong dan tep PNG vua luu.
+            
+        Ngoai le:
+            LoiDuLieu: khi bang du lieu rong.
+        """
+        if du_lieu.empty:
+            raise LoiDuLieu(f"Khong ve duoc {self._ten_tep}: bang du lieu rong")
+        
+        plt.switch_backend("Agg")  # chi luu ra tep, khong mo cua so
+        with plt.rc_context(self.tao_kieu()):
+            fig, ax = plt.subplots(figsize=self._kich_thuoc)
+            try:
+                self.ve(ax, du_lieu)        # lop con ve len o ve ax
+                fig.tight_layout()          # noi khoang cach cho nhan khoi bi cat
+
+                thu_muc = Path(thu_muc_ra)
+                thu_muc.mkdir(parents=True, exist_ok=True)
+                tep = thu_muc / self._ten_tep
+                fig.savefig(tep, dpi=self._dpi)
+
+            finally:
+                plt.close(fig)              # ve loi giua chung van dong hinh
+            
+        self._log.info(f"Luu bieu do {tep.name} ({self._dpi} dpi)")
+        return tep
+
+    def tao_kieu(self) ->dict:
+        """Doi bang mau thanh cac thiet lap kieu cua matplotlib.
+        
+        Tra ve:
+            Tu dien thiet lap (rong neu khong co bang mau).
+        """
+        if self._mau is None:
+            return {}       # Giu nguyen rcParams mac dinh khi chua cau hinh bang mau.
+        return {
+            "font.family": "serif",              # phong chu co chan
+            "figure.facecolor": self._mau["nen"],    # nen cua toan bo figure
+            "axes.facecolor": self._mau["nen"],      # nen o ve
+            "savefig.facecolor": self._mau["nen"],   # nen khi xuat anh
+            "text.color": self._mau["chu"],          # mau chu, tieu de
+            "axes.labelcolor": self._mau["chu"],     # mau ten truc
+            "axes.edgecolor": self._mau["truc"],     # mau vien truc
+            "xtick.color": self._mau["truc"],        # mau vach chia truc x
+            "ytick.color": self._mau["chu"],         # mau chu truc y (ten nhom)
+            "axes.spines.top": False,            # an khung vien tren 
+            "axes.spines.right": False,          # an khung vien phai
+        }
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(ten_tep={self._ten_tep!r})"

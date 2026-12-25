@@ -1,0 +1,21 @@
+collision_index,thu,gio,nhom_nguoi,loai_duong,loai_nut_giao
+MAU01,0,8,O to,Single carriageway,Crossroads
+MAU02,0,17,O to,Single carriageway,Crossroads
+MAU03,1,7,O to,Single carriageway,T or staggered junction
+MAU04,2,16,O to,Single carriageway,T or staggered junction
+MAU05,5,8,O to,Single carriageway,Crossroads
+MAU06,6,17,O to,Roundabout,Crossroads
+MAU07,3,12,O to,Roundabout,T or staggered junction
+MAU08,4,22,O to,Roundabout,T or staggered junction
+MAU09,0,17,Nguoi di bo,Single carriageway,Crossroads
+MAU10,1,9,Nguoi di bo,Single carriageway,T or staggered junction
+MAU11,2,18,Nguoi di bo,Single carriageway,T or staggered junction
+MAU12,3,8,Nguoi di bo,Roundabout,Crossroads
+MAU13,4,17,Nguoi di bo,Roundabout,T or staggered junction
+MAU14,5,10,Nguoi di bo,Roundabout,unknown (self reported)
+MAU15,6,3,Xe dap,Single carriageway,unknown (self reported)
+MAU16,2,2,Xe dap,Dual carriageway,unknown (self reported)
+MAU17,3,16,Xe dap,Dual carriageway,T or staggered junction
+MAU18,6,14,Xe dap,,Crossroads
+MAU19,0,7,Khac,,unknown (self reported)
+MAU20,6,23,Khac,Single carriageway,Crossroads

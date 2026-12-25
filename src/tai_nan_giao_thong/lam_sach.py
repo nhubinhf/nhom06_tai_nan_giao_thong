@@ -317,6 +317,9 @@ def kiem_tra_cot_can(bang: pd.DataFrame, cot_can: list[str], ten_buoc: str) -> N
         cot_can: cac cot buoc do se doc.
         ten_buoc: ten buoc, dung trong thong bao loi.
 
+    Tra ve:
+        None.
+
     Ngoai le:
         ThieuCotError: khi thieu it nhat mot cot.
     """
@@ -502,6 +505,12 @@ class BoChuyenKieuThoiGian(BuocLamSach):
 
         O khong phai so trong cot so duoc doi thanh NA va ghi canh bao.
 
+        Tham so:
+            bang: bang dang xu ly (bi sua truc tiep).
+
+        Tra ve:
+            None.
+
         Ngoai le:
             LoiDuLieu: khi gia tri la so nhung khong vua kieu dich.
         """
@@ -523,7 +532,14 @@ class BoChuyenKieuThoiGian(BuocLamSach):
                 ) from loi
 
     def kiem_tra_cheo(self, bang: pd.DataFrame) -> None:
-        """Doi chieu nam va thu voi ngay; lech chi canh bao, khong xoa dong."""
+        """Doi chieu nam va thu voi ngay; lech chi canh bao, khong xoa dong.
+
+        Tham so:
+            bang: bang da co cot ngay va thu (khong bi sua).
+
+        Tra ve:
+            None.
+        """
         if self._kiem_tra["nam_khop_ngay"]:
             nam_ngay = bang["ngay"].dt.year
             du_lieu_day_du = bang["collision_year"].notna() & bang["ngay"].notna()
